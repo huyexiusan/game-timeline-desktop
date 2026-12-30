@@ -47,7 +47,7 @@
 
 ### 1. Windows 桌面便携版（推荐）
 
-前往本仓库的 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.0-win-portable.exe`**，双击即用，无需安装 Node.js 或其他依赖。
+前往本仓库的 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.1-win-portable.exe`**，双击即用，无需安装 Node.js 或其他依赖。
 
 - 首次打开若 Windows SmartScreen 弹出「已保护你的电脑」（因未购买商业代码签名），点击「更多信息 → 仍要运行」即可。
 - 关闭窗口默认最小化到系统托盘，右键托盘图标可立即刷新、设置开机自启或彻底退出。

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="no-referrer" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='12' y='12' width='232' height='232' rx='54' fill='%23141925'/%3E%3Crect x='40' y='64' width='132' height='24' rx='12' fill='%237c6cf0'/%3E%3Crect x='78' y='102' width='138' height='24' rx='12' fill='%232ea7d6'/%3E%3Crect x='48' y='140' width='114' height='24' rx='12' fill='%23e69b27'/%3E%3Crect x='94' y='178' width='108' height='24' rx='12' fill='%2334b89a'/%3E%3Cpolygon points='184,76 196,64 208,76 196,88' fill='%23e05b5b'/%3E%3Cline x1='128' y1='42' x2='128' y2='220' stroke='%234c82ff' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='128' cy='42' r='10' fill='%236b98ff'/%3E%3C/svg%3E" />
   <title>游戏活动排期 · 多游戏实时活动日历</title>
   <style>
     :root,
@@ -323,16 +324,49 @@
       width: 34px;
       height: 34px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #3370ff 0%, #6366f1 100%);
-      color: #fff;
-      font-weight: 700;
-      font-size: 14px;
       display: grid;
       place-items: center;
       text-decoration: none;
       margin-bottom: 6px;
-      box-shadow: 0 3px 10px rgba(76, 130, 255, 0.3);
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.38));
     }
+    .set-games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      margin-top: 8px;
+    }
+    .set-game-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      cursor: pointer;
+      font-size: 12px;
+      user-select: none;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .set-game-item:hover { border-color: var(--blue-border); background: var(--bg-hover); }
+    .set-game-item input { width: 15px; height: 15px; accent-color: var(--blue); cursor: pointer; flex-shrink: 0; }
+    .set-game-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .set-game-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mf-reset-btn {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-2);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .mf-reset-btn:hover { background: var(--bg-hover); color: var(--text); }
 
     .rail-sep {
       width: 24px;
@@ -2707,10 +2741,21 @@
   <div class="app">
     <!-- 左侧多游戏导轨（清晰承接后续多游戏扩展） -->
     <aside class="rail" aria-label="游戏切换导轨">
-      <div class="rail-logo" title="多游戏实时活动排期">G</div>
+      <div class="rail-logo" title="多游戏实时活动排期">
+        <svg viewBox="0 0 256 256" width="34" height="34" aria-hidden="true">
+          <rect x="10" y="10" width="236" height="236" rx="54" fill="#141925" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+          <rect x="40" y="64" width="132" height="24" rx="12" fill="#7c6cf0"/>
+          <rect x="78" y="102" width="138" height="24" rx="12" fill="#2ea7d6"/>
+          <rect x="48" y="140" width="114" height="24" rx="12" fill="#e69b27"/>
+          <rect x="94" y="178" width="108" height="24" rx="12" fill="#34b89a"/>
+          <polygon points="184,76 196,64 208,76 196,88" fill="#e05b5b"/>
+          <line x1="128" y1="42" x2="128" y2="220" stroke="#4c82ff" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="128" cy="42" r="9" fill="#6b98ff"/>
+        </svg>
+      </div>
       <div class="rail-sep"></div>
       <div id="game-rail-list" style="display:flex;flex-direction:column;align-items:center;gap:8px;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-width:none;width:100%;"></div>
-      <button type="button" class="game-rail-btn is-add" id="btn-add-game-hint" data-tip="扩展新游戏（插件架构已就绪）">+</button>
+      <button type="button" class="game-rail-btn is-add" id="btn-add-game-hint" data-tip="管理左侧栏与全部游戏展示" aria-label="管理展示游戏">+</button>
       <div class="rail-spacer"></div>
       <button type="button" class="game-rail-btn" id="btn-export-ics" data-tip="导出当前活动为 .ics 日历" aria-label="导出 ICS">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
@@ -3031,6 +3076,13 @@
         <button type="button" class="dr-close" id="settings-close" aria-label="关闭">×</button>
       </div>
       <div class="modal-body">
+        <div class="setting-row" id="set-games-section" style="flex-direction:column;align-items:stretch;gap:4px;">
+          <div>
+            <div>左侧栏与「全部游戏」展示</div>
+            <div class="setting-desc">取消勾选后将从左侧栏、总视图与提醒中隐藏（至少保留 1 款）</div>
+          </div>
+          <div class="set-games-grid" id="set-games-grid"></div>
+        </div>
         <div class="setting-row">
           <div>
             <div>自动刷新间隔</div>
@@ -3134,7 +3186,8 @@
       heroPaused: false,
       region: 'cn',
       selectedGameId: 'all', // 'all' | 'multi' | specific game id
-      selectedGames: new Set(), // 非空时表示多选对比子集
+      selectedGames: new Set((() => { try { const v = JSON.parse(localStorage.getItem('meego_v2_multi_pick') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })()), // 记住「全部游戏」里的组合筛选子集
+      disabledGames: new Set((() => { try { const v = JSON.parse(localStorage.getItem('meego_v2_disabled_games') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })()), // 用户主动从左侧栏与总视图隐藏的游戏
       games: [],
       versions: {},
       view: 'gantt',
@@ -3319,12 +3372,18 @@
         app.eventStates = stData.eventStates || {};
         if (stData.settings) {
           app.settings = { ...app.settings, ...stData.settings };
+          if (Array.isArray(stData.settings.disabledGames)) {
+            app.disabledGames = new Set(stData.settings.disabledGames.map((g) => String(g || '').trim()).filter(Boolean));
+            try { localStorage.setItem('meego_v2_disabled_games', JSON.stringify([...app.disabledGames])); } catch {}
+          }
           resetAutoRefreshCountdown();
         }
+        sanitizeGameSelections();
         app.dismissedReminders = stData.dismissedReminders || {};
-        if (!app.initialCollapseApplied && app.games.length >= 4 && app.selectedGameId === 'all' && app.groupBy === 'game') {
+        const visibleGames = getVisibleGames();
+        if (!app.initialCollapseApplied && visibleGames.length >= 4 && (app.selectedGameId === 'all' || app.selectedGameId === 'multi') && app.groupBy === 'game') {
           app.initialCollapseApplied = true;
-          app.games.forEach((g) => app.collapsed.add(`g:${g.id}`));
+          visibleGames.forEach((g) => app.collapsed.add(`g:${g.id}`));
         }
         syncGroupingControls();
         renderOfflineBanner();
@@ -3383,7 +3442,9 @@
     }
 
     function refreshReminders(allowNotify = false) {
-      const reminders = evaluateReminders(app.events, app.eventStates, app.settings, app.dismissedReminders, Date.now());
+      const visibleSet = new Set(getVisibleGames().map((g) => g.id));
+      const visibleEvents = app.events.filter((e) => visibleSet.has(e.gameId));
+      const reminders = evaluateReminders(visibleEvents, app.eventStates, app.settings, app.dismissedReminders, Date.now());
       const badge = document.getElementById('bell-badge');
       const countEl = document.getElementById('rp-count');
       const listEl = document.getElementById('rp-list');
@@ -3470,10 +3531,49 @@
       return `rgba(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)}, ${alpha})`;
     }
 
+    function getVisibleGames() {
+      const list = app.games.filter((g) => !app.disabledGames.has(g.id));
+      return list.length > 0 ? list : app.games.slice(0, 1);
+    }
+
+    function persistMultiSelection() {
+      try { localStorage.setItem('meego_v2_multi_pick', JSON.stringify([...app.selectedGames])); } catch {}
+    }
+
+    function sanitizeGameSelections() {
+      const visible = getVisibleGames();
+      const visibleSet = new Set(visible.map((g) => g.id));
+      if (app.selectedGames.size > 0) {
+        const next = new Set([...app.selectedGames].filter((id) => visibleSet.has(id)));
+        if (next.size === 0 || next.size >= visibleSet.size) {
+          app.selectedGames.clear();
+        } else {
+          app.selectedGames = next;
+        }
+        persistMultiSelection();
+      }
+      if (app.selectedGameId === 'all' || app.selectedGameId === 'multi') {
+        app.selectedGameId = app.selectedGames.size > 0 ? 'multi' : 'all';
+      } else if (!visibleSet.has(app.selectedGameId)) {
+        app.selectedGameId = app.selectedGames.size > 0 ? 'multi' : 'all';
+        app.groupBy = app.multiGroupBy;
+        app.sortBy = app.multiSortBy;
+        app.focusOnly = true;
+        app.calMode = 'nodes';
+      }
+    }
+
     function getActiveGameIds() {
-      if (app.selectedGameId !== 'all' && app.selectedGameId !== 'multi') return [app.selectedGameId];
-      if (app.selectedGames.size > 0) return [...app.selectedGames];
-      return app.games.map((g) => g.id);
+      const visible = getVisibleGames();
+      const visibleSet = new Set(visible.map((g) => g.id));
+      if (app.selectedGameId !== 'all' && app.selectedGameId !== 'multi') {
+        return visibleSet.has(app.selectedGameId) ? [app.selectedGameId] : visible.map((g) => g.id);
+      }
+      if (app.selectedGames.size > 0) {
+        const subset = [...app.selectedGames].filter((id) => visibleSet.has(id));
+        if (subset.length > 0) return subset;
+      }
+      return visible.map((g) => g.id);
     }
 
     function isMultiGameView() {
@@ -3527,15 +3627,23 @@
 
     function switchToGameScope(mode, gameId = null) {
       if (mode === 'all') {
-        app.selectedGameId = 'all';
-        app.selectedGames.clear();
+        const visibleSet = new Set(getVisibleGames().map((g) => g.id));
+        const kept = [...app.selectedGames].filter((id) => visibleSet.has(id));
+        if (kept.length > 0 && kept.length < visibleSet.size) {
+          app.selectedGames = new Set(kept);
+          app.selectedGameId = 'multi';
+        } else {
+          app.selectedGames.clear();
+          app.selectedGameId = 'all';
+        }
+        persistMultiSelection();
         app.groupBy = app.multiGroupBy;
         app.sortBy = app.multiSortBy;
         app.focusOnly = true;
         app.calMode = 'nodes';
       } else if (mode === 'single' && gameId) {
+        // 保留 app.selectedGames，切回「全」时恢复之前勾选的组合筛选
         app.selectedGameId = gameId;
-        app.selectedGames.clear();
         app.groupBy = app.singleGroupBy;
         app.sortBy = app.singleSortBy;
         app.focusOnly = false;
@@ -3554,13 +3662,16 @@
 
     function renderGameRail() {
       const wrap = document.getElementById('game-rail-list');
-      const allActive = app.selectedGameId === 'all' && app.selectedGames.size === 0;
-      const allBtn = `<button type="button" class="game-rail-btn ${allActive ? 'is-active' : ''}" data-game-pick="all" data-tip="全部游戏汇总（默认精选防凌乱）">
+      const visibleGames = getVisibleGames();
+      const allActive = app.selectedGameId === 'all' || app.selectedGameId === 'multi';
+      const allTip = app.selectedGames.size > 0
+        ? `全部游戏（已记忆 ${app.selectedGames.size}/${visibleGames.length} 款筛选）`
+        : '全部游戏汇总（默认精选防凌乱）';
+      const allBtn = `<button type="button" class="game-rail-btn ${allActive ? 'is-active' : ''}" data-game-pick="all" data-tip="${escapeHtml(allTip)}">
         <span class="g-ind"></span>全
       </button>`;
-      const activeIds = new Set(getActiveGameIds());
-      const gameBtns = app.games.map((g) => {
-        const active = (app.selectedGameId === g.id) || (app.selectedGames.size > 0 && activeIds.has(g.id));
+      const gameBtns = visibleGames.map((g) => {
+        const active = app.selectedGameId === g.id;
         const abbrMap = { hsr: '星铁', genshin: '原神', zzz: 'ZZZ', endfield: '终末', arknights: '方舟', silverpalace: '白银' };
         const abbr = abbrMap[g.id] || (g.shortName || g.name || g.id).slice(0, 2);
         const ver = getVersionLabel(g.id);
@@ -3582,7 +3693,8 @@
     function renderMultiFocusStrip() {
       const strip = document.getElementById('multi-focus-strip');
       if (!strip) return;
-      const show = app.games.length > 1 && (app.selectedGameId === 'all' || app.selectedGameId === 'multi');
+      const visibleGames = getVisibleGames();
+      const show = visibleGames.length > 1 && (app.selectedGameId === 'all' || app.selectedGameId === 'multi');
       strip.classList.toggle('is-show', show);
       if (!show) return;
 
@@ -3590,7 +3702,7 @@
       const activeSet = new Set(getActiveGameIds());
       let totalUrgent = 0;
 
-      const chips = app.games.map((g) => {
+      const chips = visibleGames.map((g) => {
         const on = activeSet.has(g.id);
         const ver = getVersionLabel(g.id);
         const gEvents = app.events.filter((e) => e.gameId === g.id);
@@ -3605,11 +3717,15 @@
         </button>`;
       }).join('');
 
+      const resetBtn = app.selectedGames.size > 0
+        ? `<button type="button" class="mf-reset-btn" id="btn-mf-reset" title="恢复展示全部已启用游戏">全选</button>`
+        : '';
+
       const urgentJump = totalUrgent > 0
         ? `<button type="button" class="mf-urgent-jump" id="btn-mf-urgent" title="按状态分组查看所有即将结束的活动">72h 临期 ${totalUrgent} 项</button>`
         : '';
 
-      strip.innerHTML = `<span class="mf-label">组合对比：</span>${chips}<span class="mf-spacer"></span>${urgentJump}`;
+      strip.innerHTML = `<span class="mf-label">组合对比：</span>${chips}${resetBtn}<span class="mf-spacer"></span>${urgentJump}`;
 
       strip.querySelectorAll('[data-mf-toggle]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -3624,13 +3740,14 @@
           } else {
             cur.add(gid);
           }
-          if (cur.size === app.games.length) {
+          if (cur.size === visibleGames.length) {
             app.selectedGameId = 'all';
             app.selectedGames.clear();
           } else {
             app.selectedGameId = 'multi';
             app.selectedGames = cur;
           }
+          persistMultiSelection();
           app.heroIndex = 0;
           renderGameRail();
           renderMultiFocusStrip();
@@ -3639,6 +3756,21 @@
           render();
         });
       });
+
+      const rb = document.getElementById('btn-mf-reset');
+      if (rb) {
+        rb.addEventListener('click', () => {
+          app.selectedGames.clear();
+          app.selectedGameId = 'all';
+          persistMultiSelection();
+          app.heroIndex = 0;
+          renderGameRail();
+          renderMultiFocusStrip();
+          updateHeaderMeta();
+          renderHero();
+          render();
+        });
+      }
 
       const uj = document.getElementById('btn-mf-urgent');
       if (uj) {
@@ -4985,7 +5117,7 @@
       renderHero();
       render();
     });
-    document.getElementById('btn-add-game-hint').addEventListener('click', () => showToast('多游戏插件架构已就绪，在 src/games/ 注册即可自动显示在这里'));
+    document.getElementById('btn-add-game-hint').addEventListener('click', () => openSettingsModal(true));
     document.getElementById('btn-refresh').addEventListener('click', () => { loadData(true); loadCodes(true); });
     document.getElementById('search-input').addEventListener('input', (e) => { app.search = e.target.value; render(); });
     document.getElementById('btn-filter').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('filter-popover').classList.toggle('is-open'); });
@@ -5241,12 +5373,35 @@
       app.editingManualId = null;
     }
 
-    function openSettingsModal() {
+    function openSettingsModal(focusGames = false) {
+      const grid = document.getElementById('set-games-grid');
+      if (grid) {
+        grid.innerHTML = app.games.map((g) => {
+          const checked = !app.disabledGames.has(g.id);
+          return `<label class="set-game-item">
+            <input type="checkbox" data-set-game="${escapeHtml(g.id)}" ${checked ? 'checked' : ''} />
+            <span class="set-game-dot" style="background:${escapeHtml(g.color || '#4c82ff')}"></span>
+            <span class="set-game-name" title="${escapeHtml(g.name)}">${escapeHtml(g.name)}</span>
+          </label>`;
+        }).join('');
+        grid.querySelectorAll('[data-set-game]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const checkedCount = grid.querySelectorAll('[data-set-game]:checked').length;
+            if (checkedCount === 0) {
+              chk.checked = true;
+              showToast('至少保留一款游戏展示');
+            }
+          });
+        });
+      }
       document.getElementById('set-auto-refresh').value = String(app.settings.autoRefreshMinutes ?? 30);
       document.getElementById('set-remind-start').value = String(app.settings.remindBeforeStartHours ?? 24);
       document.getElementById('set-remind-end').value = String(app.settings.remindBeforeEndHours ?? 24);
       document.getElementById('set-browser-notify').checked = Boolean(app.settings.browserNotify);
       document.getElementById('settings-modal').classList.add('is-open');
+      if (focusGames) {
+        document.getElementById('set-games-section')?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
     }
 
     function closeSettingsModal() {
@@ -5494,7 +5649,7 @@
       await loadData(false);
     });
 
-    document.getElementById('btn-open-settings').onclick = openSettingsModal;
+    document.getElementById('btn-open-settings').onclick = () => openSettingsModal(false);
     document.getElementById('settings-close').onclick = closeSettingsModal;
     document.getElementById('settings-cancel').onclick = closeSettingsModal;
     document.getElementById('btn-export-ics').onclick = triggerExportICS;
@@ -5512,11 +5667,16 @@
           showToast(perm === 'unsupported' ? '当前浏览器不支持系统通知' : '未获得通知权限，已关闭系统通知');
         }
       }
+      const nextDisabled = [];
+      document.querySelectorAll('#set-games-grid [data-set-game]').forEach((chk) => {
+        if (!chk.checked) nextDisabled.push(chk.dataset.setGame);
+      });
       const patch = {
         autoRefreshMinutes: Number(document.getElementById('set-auto-refresh').value) || 0,
         remindBeforeStartHours: Math.max(0, Number(document.getElementById('set-remind-start').value) || 0),
         remindBeforeEndHours: Math.max(0, Number(document.getElementById('set-remind-end').value) || 0),
         browserNotify: notifyEnabled,
+        disabledGames: nextDisabled,
         region: app.region,
         theme: app.theme,
       };
@@ -5528,6 +5688,15 @@
       if (res.ok) {
         const data = await res.json();
         app.settings = { ...app.settings, ...(data.settings || patch) };
+        app.disabledGames = new Set(Array.isArray(app.settings.disabledGames) ? app.settings.disabledGames : nextDisabled);
+        try { localStorage.setItem('meego_v2_disabled_games', JSON.stringify([...app.disabledGames])); } catch {}
+        sanitizeGameSelections();
+        syncGroupingControls();
+        renderGameRail();
+        renderMultiFocusStrip();
+        updateHeaderMeta();
+        renderHero();
+        render();
         resetAutoRefreshCountdown();
         refreshReminders(true);
         closeSettingsModal();

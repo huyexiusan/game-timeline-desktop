@@ -20,6 +20,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   autoRefreshMinutes: 30,
   region: 'cn',
   enabledGames: ['hsr', 'genshin', 'zzz', 'endfield', 'arknights', 'silverpalace'],
+  disabledGames: [],
   theme: 'dark',
   remindBeforeStartHours: 24,
   remindBeforeEndHours: 24,
@@ -128,6 +129,9 @@ export function sanitizeSettingsPatch(patch) {
   if (Array.isArray(patch.enabledGames)) {
     const list = patch.enabledGames.map((g) => String(g).trim()).filter(Boolean);
     if (list.length > 0) out.enabledGames = [...new Set(list)];
+  }
+  if (Array.isArray(patch.disabledGames)) {
+    out.disabledGames = [...new Set(patch.disabledGames.map((g) => String(g).trim()).filter(Boolean))];
   }
   if (patch.theme === 'dark' || patch.theme === 'light') {
     out.theme = patch.theme;

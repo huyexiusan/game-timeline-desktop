@@ -368,6 +368,172 @@
     }
     .mf-reset-btn:hover { background: var(--bg-hover); color: var(--text); }
 
+    /* 首次启动选游戏引导 & 使用指南/FAQ 弹窗 */
+    .ob-card {
+      width: min(560px, 94vw);
+      max-height: 90vh;
+    }
+    .ob-head {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .ob-head-text { flex: 1; min-width: 0; }
+    .ob-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+    .ob-sub { font-size: 12px; color: var(--text-2); line-height: 1.45; }
+    .ob-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .ob-count { font-size: 12px; color: var(--text-2); }
+    .ob-count strong { color: var(--blue-hover); font-family: var(--mono); }
+    .ob-quick-links { display: flex; align-items: center; gap: 6px; }
+    .ob-games-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    @media (max-width: 520px) { .ob-games-grid { grid-template-columns: 1fr; } }
+    .ob-game-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-sub);
+      cursor: pointer;
+      user-select: none;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+    }
+    .ob-game-card:hover { border-color: var(--blue-border); background: var(--bg-hover); }
+    .ob-game-card.is-picked {
+      border-color: var(--gc, var(--blue));
+      background: rgba(255, 255, 255, 0.06);
+    }
+    :root[data-theme="light"] .ob-game-card.is-picked { background: var(--blue-bg); }
+    .ob-game-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .ob-chk-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--text-3);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: all 0.14s ease;
+    }
+    .ob-game-card.is-picked .ob-chk-box {
+      background: var(--gc, var(--blue));
+      border-color: var(--gc, var(--blue));
+      color: #0d111a;
+    }
+    .ob-chk-box svg { width: 12px; height: 12px; stroke-width: 3; opacity: 0; }
+    .ob-game-card.is-picked .ob-chk-box svg { opacity: 1; }
+    .ob-game-meta { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .ob-game-title { font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ob-game-tags { font-size: 10.5px; color: var(--text-3); }
+    .ob-foot {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ob-foot-hint { font-size: 11.5px; color: var(--text-3); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .help-card { width: min(580px, 94vw); max-height: 88vh; }
+    .help-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px 0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .help-tab {
+      padding: 7px 14px 9px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      font-family: inherit;
+      margin-bottom: -1px;
+      transition: color 0.14s ease, border-color 0.14s ease;
+    }
+    .help-tab:hover { color: var(--text); }
+    .help-tab.is-active { color: var(--blue-hover); border-bottom-color: var(--blue); font-weight: 600; }
+    .help-pane { display: none; flex-direction: column; gap: 9px; }
+    .help-pane.is-active { display: flex; }
+    .guide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-light);
+      background: var(--bg-sub);
+    }
+    .guide-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--blue-bg);
+      color: var(--blue-hover);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .guide-icon svg { width: 15px; height: 15px; }
+    .guide-title { font-size: 12.5px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
+    .guide-desc { font-size: 11.5px; color: var(--text-2); line-height: 1.5; }
+    .faq-item {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: var(--bg-sub);
+      overflow: hidden;
+    }
+    .faq-item summary {
+      padding: 10px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: '+';
+      font-family: var(--mono);
+      font-size: 15px;
+      color: var(--text-3);
+      font-weight: 400;
+    }
+    .faq-item[open] summary::after { content: '−'; color: var(--blue-hover); }
+    .faq-ans {
+      padding: 0 12px 11px;
+      font-size: 12px;
+      color: var(--text-2);
+      line-height: 1.6;
+      border-top: 1px solid var(--border-light);
+      padding-top: 8px;
+    }
+
     .rail-sep {
       width: 24px;
       height: 1px;
@@ -2757,6 +2923,9 @@
       <div id="game-rail-list" style="display:flex;flex-direction:column;align-items:center;gap:8px;max-height:calc(100vh - 210px);overflow-y:auto;scrollbar-width:none;width:100%;"></div>
       <button type="button" class="game-rail-btn is-add" id="btn-add-game-hint" data-tip="管理左侧栏与全部游戏展示" aria-label="管理展示游戏">+</button>
       <div class="rail-spacer"></div>
+      <button type="button" class="game-rail-btn" id="btn-open-help" data-tip="使用指南与常见问题" aria-label="使用指南与常见问题">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.5 2.5 0 0 1 4.9.8c0 1.6-2.4 2.1-2.4 3.6"/><circle cx="12" cy="17.2" r="0.6" fill="currentColor" stroke="none"/></svg>
+      </button>
       <button type="button" class="game-rail-btn" id="btn-export-ics" data-tip="导出当前活动为 .ics 日历" aria-label="导出 ICS">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
       </button>
@@ -3133,6 +3302,130 @@
     </div>
   </div>
 
+  <!-- 首次启动「选择你的游戏」引导弹窗 -->
+  <div class="modal-backdrop" id="onboarding-modal" style="z-index:920;">
+    <div class="modal-card ob-card" role="dialog" aria-modal="true" aria-labelledby="ob-title">
+      <div class="ob-head">
+        <svg viewBox="0 0 256 256" width="42" height="42" aria-hidden="true" style="flex-shrink:0;">
+          <rect x="10" y="10" width="236" height="236" rx="54" fill="#141925" stroke="rgba(255,255,255,0.14)" stroke-width="4"/>
+          <rect x="40" y="64" width="132" height="24" rx="12" fill="#7c6cf0"/>
+          <rect x="78" y="102" width="138" height="24" rx="12" fill="#2ea7d6"/>
+          <rect x="48" y="140" width="114" height="24" rx="12" fill="#e69b27"/>
+          <rect x="94" y="178" width="108" height="24" rx="12" fill="#34b89a"/>
+          <polygon points="184,76 196,64 208,76 196,88" fill="#e05b5b"/>
+          <line x1="128" y1="42" x2="128" y2="220" stroke="#4c82ff" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="128" cy="42" r="9" fill="#6b98ff"/>
+        </svg>
+        <div class="ob-head-text">
+          <div class="ob-title" id="ob-title">欢迎使用游戏活动排期</div>
+          <div class="ob-sub">先选好你要关注的游戏与区服，避免不玩的游戏在右下角弹提醒</div>
+        </div>
+        <button type="button" class="dr-close" id="ob-close" aria-label="关闭" style="display:none;">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="ob-toolbar">
+          <span class="ob-count" id="ob-count">已选 <strong>0</strong> 款（至少选择 1 款）</span>
+          <div class="ob-quick-links">
+            <div class="seg" role="group" aria-label="默认区服">
+              <button type="button" data-ob-region="cn" class="is-active">国服</button>
+              <button type="button" data-ob-region="global">国际服</button>
+            </div>
+            <button type="button" class="cd-mini-btn" id="ob-pick-all">全选</button>
+            <button type="button" class="cd-mini-btn" id="ob-pick-clear">清空</button>
+          </div>
+        </div>
+        <div class="ob-games-grid" id="ob-games-grid"></div>
+      </div>
+      <div class="ob-foot">
+        <span class="ob-foot-hint">之后随时可在左侧栏「+」或偏好设置里修改</span>
+        <button type="button" class="btn btn-primary" id="ob-confirm" disabled>开始使用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 使用指南与常见问题弹窗 -->
+  <div class="modal-backdrop" id="help-modal" style="z-index:860;">
+    <div class="modal-card help-card" role="dialog" aria-labelledby="help-modal-title">
+      <div class="modal-head">
+        <span id="help-modal-title">使用指南与常见问题</span>
+        <button type="button" class="dr-close" id="help-close" aria-label="关闭">×</button>
+      </div>
+      <div class="help-tabs" role="tablist">
+        <button type="button" class="help-tab is-active" data-help-tab="guide" role="tab">快速上手</button>
+        <button type="button" class="help-tab" data-help-tab="faq" role="tab">常见问题</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-pane is-active" data-help-pane="guide">
+          <div class="guide-item">
+            <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="5" height="16" rx="1.5"/><path d="M12 7h9M12 12h9M12 17h6"/></svg></div>
+            <div>
+              <div class="guide-title">左侧栏切换与增删游戏</div>
+              <div class="guide-desc">点击「全」查看所有已启用游戏的汇总排期，点击各游戏图标切换单游戏视图；点左侧栏底部的「+」按钮，可随时勾选隐藏不想看的游戏（提醒也会同步隐藏）。</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg></div>
+            <div>
+              <div class="guide-title">「全部游戏」组合筛选记忆</div>
+              <div class="guide-desc">在总视图顶部勾选/取消游戏可临时对比子集；切去单游戏再切回「全」时会自动记住之前的组合，点右侧「全选」即可一键恢复。</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="12" height="4" rx="1"/><rect x="7" y="10" width="14" height="4" rx="1"/><rect x="4" y="16" width="9" height="4" rx="1"/></svg></div>
+            <div>
+              <div class="guide-title">三大视图与截止排序</div>
+              <div class="guide-desc">可在「排期甘特 / 月历视图 / 清单表格」间切换；多游戏默认按距结束由近到远排序并折叠为汇总条，单游戏默认按开始时间排列。</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a1.5 1.5 0 0 0 0 3V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a1.5 1.5 0 0 0 0-3V9z"/><path d="M13 7v10" stroke-dasharray="2 2"/></svg></div>
+            <div>
+              <div class="guide-title">米家兑换码一键复制</div>
+              <div class="guide-desc">顶栏「兑换码」按钮支持星铁、原神、绝区零实时兑换码（国服直连米游社前瞻接口，国际服走社区聚合），支持一键复制和标记已用。</div>
+            </div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+            <div>
+              <div class="guide-title">提醒、领奖记录与日历导出</div>
+              <div class="guide-desc">点开任意活动条即可标记已参加/已领奖、静音单条提醒、写个人备注或直达官方页面；点左侧栏下载按钮可导出为 .ics 日历文件。</div>
+            </div>
+          </div>
+        </div>
+        <div class="help-pane" data-help-pane="faq">
+          <details class="faq-item" open>
+            <summary>为什么有的活动没有截止时间或奖励？</summary>
+            <div class="faq-ans">本工具坚持只解析官方公告原文里明确写出的时间与奖励，不猜测也不编造。例如终末地部分维护公告仅写「版本更新维护前」、或部分活动原文未列出具体奖励时，会如实留空。</div>
+          </details>
+          <details class="faq-item">
+            <summary>为什么兑换码只有星铁、原神、绝区零？</summary>
+            <div class="faq-ans">米哈游三款游戏有公开免登录的米游社前瞻直播接口（国服）与成熟社区聚合 API（国际服）。终末地、明日方舟与白银之城目前没有稳定的官方直连免登录兑换码接口，因此未强行接入。</div>
+          </details>
+          <details class="faq-item">
+            <summary>为什么背景壁纸或国际服内容有时加载不出来？</summary>
+            <div class="faq-ans">6 款游戏的国服活动和米家国服兑换码均可国内直连。Wallhaven 榜单壁纸与国际服兑换码需要可用的系统代理（会自动读取 Windows 代理设置）；没有代理时，可在「背景」菜单切回「跟随立绘」或「版本图」，不影响排期功能。</div>
+          </details>
+          <details class="faq-item">
+            <summary>点窗口右上角关闭后，程序去哪了？</summary>
+            <div class="faq-ans">桌面版关闭窗口后默认最小化到 Windows 系统托盘，继续后台定时刷新和到期提醒。右键托盘图标可以重新打开窗口、立即刷新、设置开机自启或彻底退出。</div>
+          </details>
+          <details class="faq-item">
+            <summary>我的领奖标记和备注存在哪？发给别人会带上吗？</summary>
+            <div class="faq-ans">不会。桌面版的个人记录、备注、手动活动与缓存都独立保存在各自电脑的 %APPDATA%\GameEventCalendar\data\ 目录下，把便携版 .exe 发给别人时完全是干净初始状态。</div>
+          </details>
+          <details class="faq-item">
+            <summary>游戏更新新版本后，需要重新下载软件吗？</summary>
+            <div class="faq-ans">不需要。工具启动后和定时刷新时会自动向各游戏官方公告接口拉取最新活动、卡池和版本信息，通常只有新增游戏或修解析规则时才需要更新软件。</div>
+          </details>
+        </div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;">
+        <button type="button" class="btn" id="help-reopen-ob">重新选择关注的游戏</button>
+        <button type="button" class="btn btn-primary" id="help-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { evaluateReminders, requestNotificationPermission, sendBrowserNotification } from './js/notifications.js';
     import { downloadICS } from './js/ics.js';
@@ -3188,6 +3481,11 @@
       selectedGameId: 'all', // 'all' | 'multi' | specific game id
       selectedGames: new Set((() => { try { const v = JSON.parse(localStorage.getItem('meego_v2_multi_pick') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })()), // 记住「全部游戏」里的组合筛选子集
       disabledGames: new Set((() => { try { const v = JSON.parse(localStorage.getItem('meego_v2_disabled_games') || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })()), // 用户主动从左侧栏与总视图隐藏的游戏
+      onboardingOpen: false,
+      onboardingReopen: false,
+      onboardingChecked: false,
+      onboardingPicked: new Set(),
+      onboardingRegion: 'cn',
       games: [],
       versions: {},
       view: 'gantt',
@@ -3380,6 +3678,17 @@
         }
         sanitizeGameSelections();
         app.dismissedReminders = stData.dismissedReminders || {};
+        const hasExistingUsage =
+          Object.keys(app.eventStates || {}).length > 0 ||
+          app.disabledGames.size > 0 ||
+          localStorage.getItem('meego_v2_onboarding_done') === '1' ||
+          Boolean(app.settings.onboardingDone);
+        if (!app.onboardingChecked && app.games.length > 0 && !hasExistingUsage) {
+          app.onboardingChecked = true;
+          openOnboardingModal(false);
+        } else {
+          app.onboardingChecked = true;
+        }
         const visibleGames = getVisibleGames();
         if (!app.initialCollapseApplied && visibleGames.length >= 4 && (app.selectedGameId === 'all' || app.selectedGameId === 'multi') && app.groupBy === 'game') {
           app.initialCollapseApplied = true;
@@ -3474,8 +3783,12 @@
         listEl.querySelectorAll('[data-rem-dismiss]').forEach((b) => b.onclick = () => dismissReminder(b.dataset.remDismiss, 0));
       }
 
-      // 页面右下角 Toast（最多展示 2 条，避免刷屏）
+      // 页面右下角 Toast（引导弹窗打开时暂不弹窗打扰；最多展示 2 条避免刷屏）
       const stack = document.getElementById('toast-stack');
+      if (app.onboardingOpen) {
+        stack.innerHTML = '';
+        return;
+      }
       const toastItems = reminders.filter((r) => !app.dismissedToasts.has(r.key)).slice(0, 2);
       stack.innerHTML = toastItems.map((r) => `
         <div class="rem-toast is-${r.urgency}" role="alert">
@@ -5649,6 +5962,144 @@
       await loadData(false);
     });
 
+    function renderOnboardingGrid() {
+      const grid = document.getElementById('ob-games-grid');
+      const cnt = document.getElementById('ob-count');
+      const confirmBtn = document.getElementById('ob-confirm');
+      if (!grid) return;
+      const hoyoIds = new Set(['hsr', 'genshin', 'zzz']);
+      grid.innerHTML = app.games.map((g) => {
+        const picked = app.onboardingPicked.has(g.id);
+        const col = g.color || '#4c82ff';
+        const tag = hoyoIds.has(g.id) ? '国服 / 国际服 · 含兑换码' : '国服 / 国际服';
+        return `<label class="ob-game-card ${picked ? 'is-picked' : ''}" style="--gc:${escapeHtml(col)};">
+          <input type="checkbox" data-ob-game="${escapeHtml(g.id)}" ${picked ? 'checked' : ''} />
+          <span class="ob-chk-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12 5 5L20 7"/></svg></span>
+          <span class="ob-game-meta">
+            <span class="ob-game-title">${escapeHtml(g.name)}</span>
+            <span class="ob-game-tags">${tag}</span>
+          </span>
+        </label>`;
+      }).join('');
+      grid.querySelectorAll('[data-ob-game]').forEach((chk) => {
+        chk.addEventListener('change', () => {
+          const gid = chk.dataset.obGame;
+          if (chk.checked) app.onboardingPicked.add(gid);
+          else app.onboardingPicked.delete(gid);
+          renderOnboardingGrid();
+        });
+      });
+      const n = app.onboardingPicked.size;
+      if (cnt) cnt.innerHTML = n > 0 ? `已选 <strong>${n}</strong> / ${app.games.length} 款` : `已选 <strong>0</strong> 款（至少选择 1 款）`;
+      if (confirmBtn) confirmBtn.disabled = n === 0;
+      document.querySelectorAll('[data-ob-region]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.obRegion === app.onboardingRegion);
+      });
+    }
+
+    function openOnboardingModal(reopen = false) {
+      app.onboardingOpen = true;
+      app.onboardingReopen = Boolean(reopen);
+      app.onboardingRegion = app.region;
+      app.onboardingPicked = reopen
+        ? new Set(app.games.filter((g) => !app.disabledGames.has(g.id)).map((g) => g.id))
+        : new Set();
+      document.getElementById('ob-close').style.display = reopen ? 'inline-flex' : 'none';
+      document.getElementById('ob-confirm').textContent = reopen ? '保存选择' : '开始使用';
+      renderOnboardingGrid();
+      document.getElementById('onboarding-modal').classList.add('is-open');
+      const stack = document.getElementById('toast-stack');
+      if (stack) stack.innerHTML = '';
+    }
+
+    function closeOnboardingModal() {
+      app.onboardingOpen = false;
+      app.onboardingReopen = false;
+      document.getElementById('onboarding-modal').classList.remove('is-open');
+      refreshReminders(false);
+    }
+
+    function openHelpModal(tab = 'guide') {
+      document.querySelectorAll('[data-help-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.helpTab === tab));
+      document.querySelectorAll('[data-help-pane]').forEach((p) => p.classList.toggle('is-active', p.dataset.helpPane === tab));
+      document.getElementById('help-modal').classList.add('is-open');
+    }
+
+    function closeHelpModal() {
+      document.getElementById('help-modal').classList.remove('is-open');
+    }
+
+    document.getElementById('btn-open-help').onclick = () => openHelpModal('guide');
+    document.getElementById('help-close').onclick = closeHelpModal;
+    document.getElementById('help-ok').onclick = closeHelpModal;
+    document.getElementById('help-reopen-ob').onclick = () => {
+      closeHelpModal();
+      openOnboardingModal(true);
+    };
+    document.querySelectorAll('[data-help-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const t = btn.dataset.helpTab;
+        document.querySelectorAll('[data-help-tab]').forEach((b) => b.classList.toggle('is-active', b.dataset.helpTab === t));
+        document.querySelectorAll('[data-help-pane]').forEach((p) => p.classList.toggle('is-active', p.dataset.helpPane === t));
+      });
+    });
+
+    document.querySelectorAll('[data-ob-region]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        app.onboardingRegion = btn.dataset.obRegion;
+        document.querySelectorAll('[data-ob-region]').forEach((b) => b.classList.toggle('is-active', b.dataset.obRegion === app.onboardingRegion));
+      });
+    });
+    document.getElementById('ob-pick-all').onclick = () => {
+      app.onboardingPicked = new Set(app.games.map((g) => g.id));
+      renderOnboardingGrid();
+    };
+    document.getElementById('ob-pick-clear').onclick = () => {
+      app.onboardingPicked.clear();
+      renderOnboardingGrid();
+    };
+    document.getElementById('ob-close').onclick = () => {
+      if (app.onboardingReopen) closeOnboardingModal();
+    };
+    document.getElementById('ob-confirm').onclick = async () => {
+      if (app.onboardingPicked.size === 0) return showToast('请至少选择 1 款游戏');
+      const nextDisabled = app.games.filter((g) => !app.onboardingPicked.has(g.id)).map((g) => g.id);
+      const regionChanged = app.onboardingRegion !== app.region;
+      app.region = app.onboardingRegion;
+      document.querySelectorAll('[data-region]').forEach((b) => b.classList.toggle('is-active', b.dataset.region === app.region));
+      app.disabledGames = new Set(nextDisabled);
+      app.selectedGames.clear();
+      persistMultiSelection();
+      try {
+        localStorage.setItem('meego_v2_disabled_games', JSON.stringify(nextDisabled));
+        localStorage.setItem('meego_v2_onboarding_done', '1');
+      } catch {}
+      const patch = { disabledGames: nextDisabled, onboardingDone: true, region: app.region };
+      await fetch('/api/state/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(patch),
+      }).catch(() => {});
+      app.settings = { ...app.settings, ...patch };
+      app.onboardingOpen = false;
+      app.onboardingReopen = false;
+      document.getElementById('onboarding-modal').classList.remove('is-open');
+      if (regionChanged) {
+        await loadData(false);
+        loadCodes(false);
+      } else {
+        sanitizeGameSelections();
+        syncGroupingControls();
+        renderGameRail();
+        renderMultiFocusStrip();
+        updateHeaderMeta();
+        renderHero();
+        render();
+        refreshReminders(true);
+      }
+      showToast(`已启用 ${app.onboardingPicked.size} 款游戏，随时可在左侧「+」调整`);
+    };
+
     document.getElementById('btn-open-settings').onclick = () => openSettingsModal(false);
     document.getElementById('settings-close').onclick = closeSettingsModal;
     document.getElementById('settings-cancel').onclick = closeSettingsModal;
@@ -5734,6 +6185,8 @@
         closeDrawer();
         closeManualModal();
         closeSettingsModal();
+        closeHelpModal();
+        if (app.onboardingReopen) closeOnboardingModal();
         document.getElementById('filter-popover').classList.remove('is-open');
         document.getElementById('glass-popover').classList.remove('is-open');
         document.getElementById('codes-popover')?.classList.remove('is-open');

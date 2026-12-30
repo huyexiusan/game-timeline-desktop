@@ -168,13 +168,14 @@ test('Manual event CRUD and user state persistence work', async () => {
     const setRes = await fetch(`${ctx.baseUrl}/api/state/settings`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ autoRefreshMinutes: 15, theme: 'light', disabledGames: ['arknights', 'arknights'] }),
+      body: JSON.stringify({ autoRefreshMinutes: 15, theme: 'light', disabledGames: ['arknights', 'arknights'], onboardingDone: true }),
     });
     assert.equal(setRes.status, 200);
     const setBody = await setRes.json();
     assert.equal(setBody.settings.autoRefreshMinutes, 15);
     assert.equal(setBody.settings.theme, 'light');
     assert.deepEqual(setBody.settings.disabledGames, ['arknights']);
+    assert.equal(setBody.settings.onboardingDone, true);
 
     // Event state toggle
     const evStateRes = await fetch(`${ctx.baseUrl}/api/state/events/${encodeURIComponent(event.id)}`, {

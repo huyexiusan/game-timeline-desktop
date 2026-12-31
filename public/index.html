@@ -3145,10 +3145,24 @@
 
     /* ================= 手机端竖屏响应式适配 ================= */
     @media (max-width: 768px) {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-x: clip;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
       .app {
         flex-direction: column;
-        height: 100dvh;
-        width: 100vw;
+        height: auto;
+        min-height: 100dvh;
+        width: 100%;
+        overflow: visible;
       }
       .rail {
         width: 100%;
@@ -3203,8 +3217,10 @@
       }
       .game-rail-btn::after { display: none !important; }
 
-      .workspace { min-height: 0; flex: 1; }
+      .workspace { min-height: 0; flex: 1 0 auto; height: auto; overflow: visible; }
+      .main { flex: 1 0 auto; height: auto; min-height: 0; overflow: visible; }
       .topbar {
+        flex: 0 0 auto;
         height: auto;
         min-height: 0;
         padding: 7px 10px;
@@ -3240,6 +3256,11 @@
       #btn-new-manual { font-size: 11.5px; padding: 0 9px; }
 
       .hero-deck { height: auto !important; min-height: 152px; }
+      .hero-deck.is-collapsed {
+        height: 0 !important;
+        min-height: 0 !important;
+        border-bottom-width: 0 !important;
+      }
       .hero-info {
         position: relative;
         width: 100%;
@@ -3258,6 +3279,10 @@
       .hero-nav-row, .hero-pager { display: none; }
 
       .viewbar {
+        position: sticky;
+        top: 0;
+        z-index: 120;
+        flex: 0 0 auto;
         height: auto;
         min-height: 40px;
         padding: 0 10px;
@@ -3269,9 +3294,9 @@
         -webkit-overflow-scrolling: touch;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        background: rgba(16, 19, 27, 0.90) !important;
+        background: rgba(16, 19, 27, 0.96) !important;
       }
-      :root[data-theme="light"] .viewbar { background: rgba(248, 249, 252, 0.94) !important; }
+      :root[data-theme="light"] .viewbar { background: rgba(248, 249, 252, 0.96) !important; }
       .viewbar::-webkit-scrollbar { display: none; }
       .view-tabs { height: 40px; flex-shrink: 0; gap: 10px; }
       .vtab { font-size: 12px; white-space: nowrap; }
@@ -3289,8 +3314,13 @@
       .mf-label { display: none; }
       .mf-game-chip { height: 26px; font-size: 11px; padding: 0 8px; }
 
-      /* 手机端清单表格卡片化：零横向滚动、零竖排挤字 */
-      .list-wrap { padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      /* 手机端清单表格卡片化：零横向滚动、零竖排挤字，跟随整页自然下滑收起顶栏 */
+      .list-wrap {
+        height: auto;
+        overflow-y: visible;
+        overflow-x: clip;
+        padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px));
+      }
       .bitable-group { overflow: hidden; }
       .bt-table thead { display: none; }
       .bt-table, .bt-table tbody { display: block; width: 100%; }
@@ -3325,10 +3355,11 @@
       .bt-thumb { width: 32px; height: 22px; flex-shrink: 0; }
 
       /* 手机端月历 & 甘特触控体验 */
-      .cal-wrap { padding: 8px 6px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .cal-wrap { height: auto; overflow-y: visible; padding: 8px 6px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-x: auto; -webkit-overflow-scrolling: touch; }
       .cal-nav { height: auto; min-height: 40px; padding: 8px 10px; gap: 6px; flex-wrap: wrap; min-width: 0; }
       .cal-title { font-size: 14px; min-width: auto; }
       .cal-grid, .cal-weekdays { min-width: 560px; }
+      .gantt-shell { height: calc(100dvh - 40px); min-height: 460px; }
       .gantt-left { width: 158px !important; min-width: 140px; }
       .gantt-splitter { display: none; }
       .g-bar-sticky-group { max-width: min(100%, calc(100vw - 178px)); }

@@ -194,20 +194,28 @@ async function buildWallpapers(prevPayload) {
   try {
     const items = [];
     const seen = new Set();
-    // 顺序抓取 6 页并内置重试，避免触发 Wallhaven 45次/分钟 限流
+    // 顺序抓取 6 页并内置重试；单页失败仅记录警告，不丢弃其它页已抓取结果
+    let pageFailures = 0;
     for (let p = 1; p <= 6; p++) {
       const apiUrl = `https://wallhaven.cc/api/v1/search?categories=010&purity=100&sorting=toplist&topRange=1M&atleast=1920x1080&ratios=16x9,21x9&page=${p}`;
-      const data = await withRetry(
-        async () => {
-          const resp = await fetch(apiUrl, {
-            headers: { 'User-Agent': 'GameEventCalendar/1.0' },
-            signal: AbortSignal.timeout(12000),
-          });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          return resp.json();
-        },
-        { attempts: 2, baseDelayMs: 1200, label: `wallhaven:p${p}` }
-      );
+      let data = null;
+      try {
+        data = await withRetry(
+          async () => {
+            const resp = await fetch(apiUrl, {
+              headers: { 'User-Agent': 'GameEventCalendar/1.0' },
+              signal: AbortSignal.timeout(12000),
+            });
+            if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+            return resp.json();
+          },
+          { attempts: 2, baseDelayMs: 1200, label: `wallhaven:p${p}` }
+        );
+      } catch (err) {
+        pageFailures++;
+        console.warn(`[pages] wallpapers page ${p} failed (${fmtErr(err)}), continuing`);
+        continue;
+      }
       for (const w of data?.data || []) {
         if (w.purity !== 'sfw' || !w.path || seen.has(w.id)) continue;
         seen.add(w.id);
@@ -232,8 +240,8 @@ async function buildWallpapers(prevPayload) {
       return { ...prevPayload, fromCache: true, stale: true, staticMode: true };
     }
     const fetchedAt = new Date().toISOString();
-    console.log(`[pages] wallpapers total=${picked.length}`);
-    return { wallpapers: picked, fromCache: true, stale: false, staticMode: true, source: 'Wallhaven SFW Toplist', fetchedAt };
+    console.log(`[pages] wallpapers total=${picked.length} pageFailures=${pageFailures}`);
+    return { wallpapers: picked, fromCache: true, stale: pageFailures > 0, staticMode: true, source: 'Wallhaven SFW Toplist', fetchedAt };
   } catch (err) {
     console.warn(`[pages] wallpapers fetch failed (${fmtErr(err)}), fallback=${prevItems.length}`);
     return {

@@ -4296,7 +4296,7 @@
     }
 
     function getVersionLabel(gameId) {
-      const v = app.versions?.[gameId] || (gameId === 'hsr' ? app.version : null);
+      const v = app.versions?.[gameId] || null;
       if (!v) return '';
       if (typeof v === 'object') return v.number ? `v${v.number}` : '';
       return `v${v}`;

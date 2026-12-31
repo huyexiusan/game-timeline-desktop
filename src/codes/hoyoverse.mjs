@@ -271,9 +271,9 @@ async function fetchCnGameCodes(cfg, fetchCnJson, nowSec) {
   const newsUrl = `https://bbs-api.miyoushe.com/painter/wapi/getNewsList?gids=${cfg.gid}&page_size=20&type=1`;
 
   const [homeRes, instRes, newsRes] = await Promise.allSettled([
-    fetchCnJson(homeUrl, { timeoutMs: 8000 }),
-    fetchCnJson(instantUrl, { timeoutMs: 8000 }),
-    fetchCnJson(newsUrl, { timeoutMs: 8000 }),
+    fetchCnJson(homeUrl, { timeoutMs: 15000 }),
+    fetchCnJson(instantUrl, { timeoutMs: 15000 }),
+    fetchCnJson(newsUrl, { timeoutMs: 15000 }),
   ]);
 
   if (homeRes.status === 'rejected' && instRes.status === 'rejected' && newsRes.status === 'rejected') {
@@ -307,7 +307,7 @@ async function fetchCnGameCodes(cfg, fetchCnJson, nowSec) {
     try {
       const idxJson = await fetchCnJson('https://api-takumi.mihoyo.com/event/miyolive/index', {
         headers: { 'x-rpc-act_id': actId },
-        timeoutMs: 8000,
+        timeoutMs: 15000,
       });
       if (!idxJson || idxJson.retcode !== 0 || !idxJson.data?.live) continue;
       const ver = idxJson.data.live.code_ver || '';
@@ -315,7 +315,7 @@ async function fetchCnGameCodes(cfg, fetchCnJson, nowSec) {
       const refreshUrl = `https://api-takumi-static.mihoyo.com/event/miyolive/refreshCode?version=${encodeURIComponent(ver)}&time=${nowSec}`;
       const refreshJson = await fetchCnJson(refreshUrl, {
         headers: { 'x-rpc-act_id': actId },
-        timeoutMs: 8000,
+        timeoutMs: 15000,
       });
       const parsed = parseMiyoliveCodes(idxJson, refreshJson, actId);
       if (parsed.codes.length > 0) {

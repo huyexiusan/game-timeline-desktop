@@ -1,8 +1,9 @@
 /**
  * 构建 GitHub Pages 静态发布目录（默认 pages-dist/）。
  * - 复用现有 6 款游戏抓取/解析器与米家兑换码模块
+ * - 内置指数退避重试（防海外机房瞬时 fetch failed / 超时）
+ * - 支持读取上一版线上静态 JSON 作为按游戏粒度的回退缓存，避免个别接口波动清空该游戏活动
  * - 复制 public/ 并向拷贝后的 index.html 注入 window.__GEC_STATIC_MODE__ = true（不改动源码）
- * - 生成 static-data/{games,events-cn,events-global,codes-cn,codes-global}.json 与 .nojekyll
  */
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -20,36 +21,93 @@ const outDir = outArgIdx !== -1 && process.argv[outArgIdx + 1]
   ? path.resolve(rootDir, process.argv[outArgIdx + 1])
   : path.join(rootDir, 'pages-dist');
 const dataDir = path.join(outDir, 'static-data');
+const fallbackBaseUrl = process.env.PAGES_FALLBACK_BASE_URL || 'https://huyexiusan.github.io/game-timeline-desktop/static-data';
 
-async function buildRegionEvents(games, region) {
-  const results = await Promise.all(
-    games.map(async (g) => {
-      const adapter = getGameAdapter(g.id);
-      if (!adapter) {
-        return { gameId: g.id, events: [], version: null, source: null, errors: [`未知游戏 ID: ${g.id}`] };
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function withRetry(fn, { attempts = 3, baseDelayMs = 1500, label = '' } = {}) {
+  let lastErr;
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      return await fn(i);
+    } catch (err) {
+      lastErr = err;
+      if (i < attempts) {
+        const wait = baseDelayMs * i;
+        console.warn(`[pages] retry ${i}/${attempts - 1} for ${label} after ${wait}ms (${err?.message || err})`);
+        await sleep(wait);
       }
-      try {
-        const res = await adapter.fetchEvents(region, { timeoutMs: 20000 });
-        return {
+    }
+  }
+  throw lastErr;
+}
+
+async function loadPreviousJson(fileName) {
+  try {
+    const resp = await fetch(`${fallbackBaseUrl}/${fileName}?t=${Date.now()}`, {
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!resp.ok) return null;
+    return await resp.json();
+  } catch {
+    return null;
+  }
+}
+
+async function buildRegionEvents(games, region, prevPayload) {
+  const prevEventsByGame = new Map();
+  for (const ev of prevPayload?.events || []) {
+    if (!prevEventsByGame.has(ev.gameId)) prevEventsByGame.set(ev.gameId, []);
+    prevEventsByGame.get(ev.gameId).push(ev);
+  }
+  const prevVersions = prevPayload?.meta?.versions || {};
+
+  // 逐个拉取并内置重试，降低海外机房并发打向同一域名时的瞬时抖动
+  const results = [];
+  for (const g of games) {
+    const adapter = getGameAdapter(g.id);
+    if (!adapter) {
+      results.push({ gameId: g.id, events: [], version: null, source: null, errors: [`未知游戏 ID: ${g.id}`] });
+      continue;
+    }
+    try {
+      const res = await withRetry(
+        () => adapter.fetchEvents(region, { timeoutMs: 25000 }),
+        { attempts: 3, baseDelayMs: 1800, label: `${g.id}:${region}` }
+      );
+      results.push({
+        gameId: g.id,
+        events: Array.isArray(res.events) ? res.events : [],
+        version: res.version || null,
+        source: res.source || g.sourceLabel || '官方公告 API',
+        warnings: Array.isArray(res.warnings) ? res.warnings : [],
+        errors: [],
+      });
+    } catch (err) {
+      const cachedEvents = prevEventsByGame.get(g.id) || [];
+      if (cachedEvents.length > 0) {
+        results.push({
           gameId: g.id,
-          events: Array.isArray(res.events) ? res.events : [],
-          version: res.version || null,
-          source: res.source || g.sourceLabel || '官方公告 API',
-          warnings: Array.isArray(res.warnings) ? res.warnings : [],
-          errors: [],
-        };
-      } catch (err) {
-        return {
+          events: cachedEvents,
+          version: prevVersions[g.id] || null,
+          source: g.sourceLabel || '官方公告 API',
+          warnings: [],
+          errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）本轮刷新失败，已沿用上一份缓存（${err?.message || err}）`],
+        });
+      } else {
+        results.push({
           gameId: g.id,
           events: [],
           version: null,
           source: g.sourceLabel || '官方公告 API',
           warnings: [],
           errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）实时拉取失败：${err?.message || err}`],
-        };
+        });
       }
-    })
-  );
+    }
+  }
 
   const seen = new Set();
   const events = [];
@@ -94,6 +152,37 @@ async function buildRegionEvents(games, region) {
   };
 }
 
+async function buildRegionCodes(region, prevPayload) {
+  const prevByGame = new Map((prevPayload?.games || []).map((g) => [g.gameId, g]));
+  let fresh;
+  try {
+    fresh = await fetchHoyoCodes({ region, gameIds: HOYO_CODE_GAME_IDS });
+  } catch (err) {
+    fresh = {
+      region,
+      games: [],
+      fetchedAt: new Date().toISOString(),
+      totalCodes: 0,
+      source: region === 'global' ? 'ennead.cc / hoyo-codes.seria.moe' : '米游社前瞻直播接口',
+      error: err?.message || String(err),
+    };
+  }
+  if (Array.isArray(fresh.games) && prevByGame.size > 0) {
+    fresh.games = fresh.games.map((g) => {
+      const prev = prevByGame.get(g.gameId);
+      if (g.error && prev && !prev.error && Array.isArray(prev.codes) && prev.codes.length > 0) {
+        return { ...prev, note: prev.note || '本轮刷新失败，已沿用上一份缓存' };
+      }
+      return g;
+    });
+    fresh.totalCodes = fresh.games.reduce((sum, g) => sum + (g.codes?.length || 0), 0);
+  }
+  console.log(
+    `[pages] codes:${region} total=${fresh.totalCodes} (${(fresh.games || []).map((g) => `${g.gameId}:${g.codes?.length || 0}${g.error ? '!' : ''}`).join(' ')})`
+  );
+  return { ...fresh, fromCache: true, stale: false, staticMode: true };
+}
+
 async function copyDir(src, dst) {
   await fs.mkdir(dst, { recursive: true });
   const entries = await fs.readdir(src, { withFileTypes: true });
@@ -111,7 +200,6 @@ async function main() {
   await fs.mkdir(dataDir, { recursive: true });
   await fs.writeFile(path.join(outDir, '.nojekyll'), '', 'utf8');
 
-  // 注入静态模式标记（仅改动构建产物 pages-dist/index.html，不改动 public/index.html）
   const htmlPath = path.join(outDir, 'index.html');
   const html = await fs.readFile(htmlPath, 'utf8');
   const marker = '<script>window.__GEC_STATIC_MODE__ = true;</script>\n  <script type="module">';
@@ -123,39 +211,25 @@ async function main() {
   const games = listGames();
   await fs.writeFile(path.join(dataDir, 'games.json'), JSON.stringify({ games }), 'utf8');
 
-  const [cnEvents, globalEvents, cnCodes, globalCodes] = await Promise.all([
-    buildRegionEvents(games, 'cn'),
-    buildRegionEvents(games, 'global'),
-    fetchHoyoCodes({ region: 'cn', gameIds: HOYO_CODE_GAME_IDS }).catch((err) => ({
-      region: 'cn',
-      games: [],
-      fetchedAt: new Date().toISOString(),
-      totalCodes: 0,
-      source: '米游社前瞻直播接口',
-      error: err?.message || String(err),
-    })),
-    fetchHoyoCodes({ region: 'global', gameIds: HOYO_CODE_GAME_IDS }).catch((err) => ({
-      region: 'global',
-      games: [],
-      fetchedAt: new Date().toISOString(),
-      totalCodes: 0,
-      source: 'ennead.cc / hoyo-codes.seria.moe',
-      error: err?.message || String(err),
-    })),
+  const [prevCnEv, prevGlEv, prevCnCd, prevGlCd] = await Promise.all([
+    loadPreviousJson('events-cn.json'),
+    loadPreviousJson('events-global.json'),
+    loadPreviousJson('codes-cn.json'),
+    loadPreviousJson('codes-global.json'),
   ]);
 
-  console.log(
-    `[pages] codes:cn total=${cnCodes.totalCodes} (${(cnCodes.games || []).map((g) => `${g.gameId}:${g.codes?.length || 0}${g.error ? '!' : ''}`).join(' ')})`
-  );
-  console.log(
-    `[pages] codes:global total=${globalCodes.totalCodes} (${(globalCodes.games || []).map((g) => `${g.gameId}:${g.codes?.length || 0}${g.error ? '!' : ''}`).join(' ')})`
-  );
+  const [cnEvents, globalEvents, cnCodes, globalCodes] = await Promise.all([
+    buildRegionEvents(games, 'cn', prevCnEv),
+    buildRegionEvents(games, 'global', prevGlEv),
+    buildRegionCodes('cn', prevCnCd),
+    buildRegionCodes('global', prevGlCd),
+  ]);
 
   await Promise.all([
     fs.writeFile(path.join(dataDir, 'events-cn.json'), JSON.stringify(cnEvents), 'utf8'),
     fs.writeFile(path.join(dataDir, 'events-global.json'), JSON.stringify(globalEvents), 'utf8'),
-    fs.writeFile(path.join(dataDir, 'codes-cn.json'), JSON.stringify({ ...cnCodes, fromCache: true, stale: false, staticMode: true }), 'utf8'),
-    fs.writeFile(path.join(dataDir, 'codes-global.json'), JSON.stringify({ ...globalCodes, fromCache: true, stale: false, staticMode: true }), 'utf8'),
+    fs.writeFile(path.join(dataDir, 'codes-cn.json'), JSON.stringify(cnCodes), 'utf8'),
+    fs.writeFile(path.join(dataDir, 'codes-global.json'), JSON.stringify(globalCodes), 'utf8'),
   ]);
 
   const totalLiveEvents = cnEvents.events.length + globalEvents.events.length;

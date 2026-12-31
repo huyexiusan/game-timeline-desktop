@@ -1784,19 +1784,19 @@
       bottom: 0;
       pointer-events: none;
     }
-    .g-bar-text-wrap {
-      position: relative;
+    .g-bar-sticky-group {
+      position: sticky;
+      left: 10px;
       z-index: 3;
-      flex: 1 1 auto;
-      min-width: 0;
-      height: 100%;
-      display: flex;
+      display: inline-flex;
       align-items: center;
+      gap: 8px;
+      min-width: 0;
+      max-width: 100%;
+      height: 100%;
       overflow: clip;
     }
     .g-bar-text {
-      position: sticky;
-      left: 10px;
       flex: 0 1 auto;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -1804,39 +1804,44 @@
       padding: 0 3px;
       border-radius: 2px;
       min-width: 0;
-      max-width: 100%;
     }
     .g-bar-reward {
       position: relative;
       z-index: 3;
-      margin-left: auto;
-      flex-shrink: 0;
+      flex: 0 1 auto;
+      min-width: 0;
       display: inline-flex;
       align-items: center;
       gap: 3px;
       padding: 1px 6px;
       border-radius: 3px;
-      background: rgba(11, 13, 18, 0.42);
+      background: rgba(11, 13, 18, 0.54);
       color: #fde68a;
       font-size: 10.5px;
       font-weight: 500;
       line-height: 16px;
-      max-width: 240px;
+      max-width: min(240px, 45%);
       overflow: hidden;
-      text-overflow: ellipsis;
       white-space: nowrap;
       font-family: var(--font);
     }
+    .g-bar-reward > .bar-rew-txt,
+    .tl-bar-reward-seg > .bar-rew-txt {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
     .g-bar-reward.is-info {
-      color: rgba(236, 239, 244, 0.85);
-      background: rgba(11, 13, 18, 0.34);
+      color: rgba(236, 239, 244, 0.88);
+      background: rgba(11, 13, 18, 0.44);
     }
     :root[data-theme="light"] .g-bar-reward {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.84);
       color: #92400e;
     }
     :root[data-theme="light"] .g-bar-reward.is-info {
-      background: rgba(255, 255, 255, 0.66);
+      background: rgba(255, 255, 255, 0.78);
       color: #374151;
     }
     .tl-bar-reward {
@@ -1846,18 +1851,39 @@
       z-index: 9;
       display: inline-flex;
       align-items: center;
-      gap: 3px;
+      gap: 5px;
       font-size: 10.5px;
       color: #fde68a;
       white-space: nowrap;
       pointer-events: none;
-      max-width: 200px;
+      max-width: 420px;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    .tl-bar-title-out {
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+    .tl-bar-reward-seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tl-bar-reward-seg.is-info { color: var(--text-2); }
+    .tl-bar-reward-seg.is-urgent { color: var(--red); font-weight: 600; }
     .tl-bar-reward.is-info { color: var(--text-2); }
     .tl-bar-reward.is-urgent { color: var(--red); font-weight: 600; }
     :root[data-theme="light"] .tl-bar-reward { color: #b45309; }
+    :root[data-theme="light"] .tl-bar-reward-seg.is-info { color: var(--text-2); }
     :root[data-theme="light"] .tl-bar-reward.is-info { color: var(--text-2); }
     .g-bar-tag {
       display: none;
@@ -5036,16 +5062,31 @@
           : 0;
         const isUrgent = st === 'ending_soon' && !es.claimed;
         const rewardInfo = getBarRewardInfo(ev);
+        const displayTitle = `${es.claimed ? '✓ ' : ''}${ev.title || ''}`;
+        let titleEstW = 0;
+        for (const ch of displayTitle) titleEstW += ch.charCodeAt(0) > 255 ? 12 : 6.8;
+        // 标题优先三级降级：长条内显并随标题一起左吸边；中条奖励外挂条右；极短条标题与奖励一并外挂条右
+        const canOut = x2 + 80 < canvasW;
+        const outerTitle = w < 90 && canOut;
+        const innerReward = !!rewardInfo && !outerTitle && w >= Math.max(340, titleEstW + 130);
         const giftSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;vertical-align:-1px;"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8m0 0V6.5A2.5 2.5 0 1 1 16.5 8"/></svg>';
-        const innerRewardHtml = rewardInfo && w >= 200
-          ? `<span class="g-bar-reward ${rewardInfo.isReward ? '' : 'is-info'}" title="${escapeHtml(ev.rewards || rewardInfo.text)}">${rewardInfo.isReward ? giftSvg : ''}${escapeHtml(rewardInfo.text)}</span>`
+        const innerRewardHtml = innerReward
+          ? `<span class="g-bar-reward ${rewardInfo.isReward ? '' : 'is-info'}" title="${escapeHtml(ev.rewards || rewardInfo.text)}">${rewardInfo.isReward ? giftSvg : ''}<span class="bar-rew-txt">${escapeHtml(rewardInfo.text)}</span></span>`
           : '';
-        const outerText = isUrgent && (!rewardInfo || w < 200)
-          ? `剩 ${fmtCompactDur(eMs - now)}${rewardInfo ? ' · ' + rewardInfo.text : ''}`
-          : (rewardInfo && w < 200 ? rewardInfo.text : '');
+        const outerParts = [];
+        if (outerTitle) {
+          outerParts.push(`<span class="tl-bar-title-out">${escapeHtml(displayTitle)}</span>`);
+        }
+        if (isUrgent && !innerReward) {
+          outerParts.push(`<span class="tl-bar-reward-seg is-urgent">剩 ${fmtCompactDur(eMs - now)}</span>`);
+        }
+        if (rewardInfo && !innerReward) {
+          outerParts.push(`<span class="tl-bar-reward-seg ${rewardInfo.isReward ? '' : 'is-info'}">${rewardInfo.isReward ? giftSvg : ''}<span class="bar-rew-txt">${escapeHtml(rewardInfo.text)}</span></span>`);
+        }
         const outerLeft = Math.min(canvasW - 10, x2 + (isUrgent ? 10 : 7));
-        const outerRewardHtml = outerText && x2 + 60 < canvasW
-          ? `<span class="tl-bar-reward ${isUrgent ? 'is-urgent' : (rewardInfo && rewardInfo.isReward ? '' : 'is-info')}" style="left:${outerLeft}px" title="${escapeHtml(ev.rewards || outerText)}">${!isUrgent && rewardInfo && rewardInfo.isReward ? giftSvg : ''}${escapeHtml(outerText)}</span>`
+        const outerTitleHint = [displayTitle, ev.rewards || (rewardInfo ? rewardInfo.text : '')].filter(Boolean).join(' · ');
+        const outerRewardHtml = outerParts.length && x2 + 60 < canvasW
+          ? `<span class="tl-bar-reward" style="left:${outerLeft}px" title="${escapeHtml(outerTitleHint)}">${outerParts.join('')}</span>`
           : '';
 
         if (!r.hidden && myVisIdx >= 0) {
@@ -5064,8 +5105,7 @@
                style="left:${x1}px;width:${w}px;background:${c.track};color:${c.text};border-color:${c.color}44;">
             <span class="${isMultiGameView() ? 'g-bar-game-stripe' : 'g-bar-stripe'}" style="background:${isMultiGameView() ? escapeHtml(evGame.color || c.color) : c.color}"></span>
             ${elapsedPx > 0.5 ? `<span class="g-bar-progress" style="width:${elapsedPx.toFixed(1)}px;background:${c.fill}"></span>` : ''}
-            <span class="g-bar-text-wrap"><span class="g-bar-text" style="background:transparent;">${es.claimed ? '✓ ' : ''}${escapeHtml(ev.title)}</span></span>
-            ${innerRewardHtml}
+            ${outerTitle ? '' : `<span class="g-bar-sticky-group"><span class="g-bar-text" style="background:transparent;">${escapeHtml(displayTitle)}</span>${innerRewardHtml}</span>`}
           </div>
           ${diamond}
           ${outerRewardHtml}

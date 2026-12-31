@@ -3134,13 +3134,114 @@
 
     @media (max-width: 960px) {
       .kpi-strip { display: none; }
+      .brand-title, .crumb-sep, .ver-tag { display: none; }
+      .topbar { padding: 0 10px; gap: 8px; }
+      .viewbar {
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .viewbar::-webkit-scrollbar { display: none; }
+      .view-tabs, .toolbar-tools { flex-shrink: 0; }
       .hero-deck { height: 176px; }
       .hero-thumbs { display: none; }
       .gantt-left { width: 220px !important; min-width: 196px; }
       .left-head, .left-row { grid-template-columns: 1fr 68px; }
-      .left-head > :nth-child(3), .left-row > :nth-child(3),
-      .left-head > :nth-child(4), .left-row > :nth-child(4) { display: none; }
+      .left-head > :nth-child(3), .left-head > :nth-child(4),
+      .left-row > .cell:nth-of-type(3), .left-row > .cell:nth-of-type(4) { display: none; }
       .search-box input { width: 126px; }
+    }
+
+    /* ================= 手机端横屏矮屏适配（如 844×390 / 915×412） ================= */
+    @media (max-height: 520px) and (max-width: 1024px) {
+      html {
+        height: auto;
+        min-height: 100%;
+        overflow-x: clip;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      body {
+        height: auto;
+        min-height: 100%;
+        overflow: visible;
+      }
+      .app {
+        height: auto;
+        min-height: 100dvh;
+        width: 100%;
+        overflow: visible;
+      }
+      .rail {
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        align-self: flex-start;
+        width: 48px;
+        flex: 0 0 48px;
+        padding: 6px 0;
+        gap: 3px;
+        overflow-y: auto;
+        scrollbar-width: none;
+      }
+      .rail::-webkit-scrollbar { display: none; }
+      .rail-logo { width: 24px; height: 24px; margin-bottom: 2px; }
+      .rail-logo svg { width: 24px; height: 24px; }
+      .rail-sep { margin: 2px 0; }
+      #game-rail-list { gap: 3px !important; }
+      .game-rail-btn { width: 36px; height: 27px; font-size: 10.5px; }
+      .rail-util-btn { width: 28px; height: 28px; }
+      .workspace {
+        flex: 1;
+        min-width: 0;
+        height: auto;
+        overflow: visible;
+      }
+      .main {
+        flex: 1 0 auto;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+      }
+      .topbar {
+        flex: 0 0 auto;
+        height: 40px;
+        padding: 0 10px;
+        gap: 8px;
+      }
+      .topbar-right { gap: 6px; }
+      .brand-title, .crumb-sep, .ver-tag { display: none; }
+      .hero-deck { height: 146px; }
+      .hero-deck.is-collapsed {
+        height: 0 !important;
+        min-height: 0 !important;
+        border-bottom-width: 0 !important;
+      }
+      .viewbar {
+        position: sticky;
+        top: 0;
+        z-index: 120;
+        flex: 0 0 auto;
+        height: 36px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #10131b !important;
+      }
+      :root[data-theme="light"] .viewbar { background: #f8f9fc !important; }
+      .viewbar::-webkit-scrollbar { display: none; }
+      .view-tabs { height: 36px; flex-shrink: 0; }
+      .toolbar-tools { flex-shrink: 0; }
+      .multi-focus-strip { flex: 0 0 auto; padding: 4px 10px; }
+      .list-wrap { height: auto; overflow-y: visible; }
+      .cal-wrap { height: auto; overflow-y: visible; overflow-x: auto; }
+      .gantt-shell { height: calc(100dvh - 36px); min-height: 300px; }
     }
 
     /* ================= 手机端竖屏响应式适配 ================= */
@@ -3294,9 +3395,9 @@
         -webkit-overflow-scrolling: touch;
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        background: rgba(16, 19, 27, 0.96) !important;
+        background: #10131b !important;
       }
-      :root[data-theme="light"] .viewbar { background: rgba(248, 249, 252, 0.96) !important; }
+      :root[data-theme="light"] .viewbar { background: #f8f9fc !important; }
       .viewbar::-webkit-scrollbar { display: none; }
       .view-tabs { height: 40px; flex-shrink: 0; gap: 10px; }
       .vtab { font-size: 12px; white-space: nowrap; }

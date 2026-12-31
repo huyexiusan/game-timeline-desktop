@@ -245,6 +245,12 @@
     :root[data-glass="on"][data-theme="light"] .left-row {
       background: rgba(255, 255, 255, 0.22);
     }
+    :root[data-glass="on"][data-theme="light"] .left-row.is-group {
+      background: rgba(255, 255, 255, 0.36);
+    }
+    :root[data-glass="on"][data-theme="light"] .left-row.is-subgroup {
+      background: rgba(255, 255, 255, 0.28);
+    }
     :root[data-glass="on"][data-theme="light"] .left-head,
     :root[data-glass="on"][data-theme="light"] .tl-head,
     :root[data-glass="on"][data-theme="light"] .tl-month-label {
@@ -1448,13 +1454,13 @@
       position: relative;
       z-index: 1;
     }
-    /* 甘特条左侧被表格盖住处的低透明毛玻璃透出层（提示左侧仍有延续） */
+    /* 甘特条左侧被表格盖住处的低透明毛玻璃透出层（固定宽度走 scaleX 合成层） */
     .row-left-bleed {
       position: absolute;
       right: 0;
       top: 5px;
       bottom: 5px;
-      width: 0;
+      width: 210px;
       opacity: 0;
       pointer-events: none;
       z-index: 0;
@@ -1467,8 +1473,9 @@
         transparent 100%
       );
       filter: blur(5px);
-      transform: translateZ(0);
-      will-change: width, opacity;
+      transform-origin: right center;
+      transform: scaleX(0) translateZ(0);
+      will-change: transform, opacity;
       transition: opacity 0.12s ease, top 0.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .row-left-bleed.is-lightcone { top: 8px; bottom: 8px; }
@@ -1644,7 +1651,7 @@
       color: var(--text);
       border-right: 1px solid var(--border);
       white-space: nowrap;
-      overflow: visible;
+      overflow: clip;
     }
     .tl-month-label {
       position: sticky;
@@ -1710,18 +1717,30 @@
     }
     .today-flag {
       position: absolute;
-      top: 5px;
+      top: 2px;
+      bottom: 2px;
       transform: translateX(-50%);
       background: var(--blue);
       color: #fff;
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 600;
-      padding: 0 6px;
-      line-height: 17px;
-      border-radius: 3px;
+      min-width: 24px;
+      padding: 0 3px;
+      border-radius: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
       white-space: nowrap;
       z-index: 36;
       pointer-events: none;
+      box-shadow: 0 1px 4px rgba(59, 130, 246, 0.35);
+    }
+    .today-flag b {
+      font-size: 10px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .dep-svg {
@@ -1842,6 +1861,9 @@
       color: var(--text);
       padding: 0 8px;
       white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
       opacity: 0;
       pointer-events: none;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
@@ -1921,12 +1943,13 @@
     }
     .g-bar-sticky-group.has-reward > .g-bar-text {
       flex: 0 0 auto;
+      max-width: 65%;
     }
     .g-bar-reward {
       position: relative;
       z-index: 3;
       flex: 0 1 auto;
-      min-width: 0;
+      min-width: 48px;
       display: inline-flex;
       align-items: center;
       gap: 3px;
@@ -2498,6 +2521,25 @@
       display: flex;
       flex-direction: column;
       gap: 5px;
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .rem-toast.is-enter {
+      transform: translateX(0);
+      opacity: 1;
+    }
+    .rem-toast.is-exit {
+      transform: translateX(calc(100% + 28px));
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.55, 0, 0.78, 0.2), opacity 0.24s ease;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rem-toast, .rem-toast.is-enter, .rem-toast.is-exit {
+        transition: none;
+      }
     }
     :root[data-theme="light"] .rem-toast { background: rgba(255, 255, 255, 0.92); border-color: var(--border); }
     .rem-toast.is-high { border-left: 3px solid var(--red-solid); }
@@ -3213,7 +3255,7 @@
       .hero-title { font-size: 16.5px; line-height: 1.25; }
       .hero-sub { font-size: 11.5px; max-width: 100%; }
       .hero-actions { margin-top: 9px; gap: 6px; }
-      .hero-nav { display: none; }
+      .hero-nav-row, .hero-pager { display: none; }
 
       .viewbar {
         height: auto;
@@ -3288,9 +3330,11 @@
       .cal-title { font-size: 14px; min-width: auto; }
       .cal-grid, .cal-weekdays { min-width: 560px; }
       .gantt-left { width: 158px !important; min-width: 140px; }
-      .gantt-resizer { display: none; }
+      .gantt-splitter { display: none; }
+      .g-bar-sticky-group { max-width: min(100%, calc(100vw - 178px)); }
+      .g-bar-reward { max-width: 120px; }
       .left-head, .left-row { grid-template-columns: 1fr; }
-      .left-head > :nth-child(n+2), .left-row > :nth-child(n+2) { display: none; }
+      .left-head > :nth-child(n+2), .left-row > .cell:not(.cell-name) { display: none; }
 
       /* 手机端弹窗统一底部抽屉化（父容器已取消 backdrop-filter，fixed 相对视口定位） */
       .codes-popover,
@@ -4193,18 +4237,6 @@
         if (price) return { text: `售价 ${price[0]}`, isReward: false };
         if (sub && sub.length <= 16) return { text: sub, isReward: false };
       }
-      if (ev.title && ev.title.includes('嗯呢')) {
-        return { text: '头饰「鲨气腾腾」等', isReward: true };
-      }
-      if (ev.title && ev.title.includes('星空剧场')) {
-        return { text: '31首原声专辑', isReward: false };
-      }
-      if (ev.category === 'endgame') {
-        return { text: '高难轮换奖励', isReward: true };
-      }
-      if (ev.category === 'event') {
-        return { text: '限时活动奖励', isReward: true };
-      }
       return null;
     }
 
@@ -4370,15 +4402,46 @@
         listEl.querySelectorAll('[data-rem-dismiss]').forEach((b) => b.onclick = () => dismissReminder(b.dataset.remDismiss, 0));
       }
 
-      // 页面右下角 Toast（引导弹窗打开时暂不弹窗打扰；最多展示 2 条避免刷屏）
+      // 页面右下角 Toast（右侧滑入、停留 3 秒后滑出自动关闭；引导弹窗打开时暂不弹窗打扰）
       const stack = document.getElementById('toast-stack');
+      if (!refreshReminders._timers) refreshReminders._timers = new Map();
+      const timers = refreshReminders._timers;
+      const closeToastEl = (key, el) => {
+        if (timers.has(key)) {
+          clearTimeout(timers.get(key));
+          timers.delete(key);
+        }
+        app.dismissedToasts.add(key);
+        if (!el || !el.isConnected || el.classList.contains('is-exit')) return;
+        el.classList.remove('is-enter');
+        el.classList.add('is-exit');
+        setTimeout(() => {
+          if (el.isConnected) el.remove();
+        }, 300);
+      };
       if (app.onboardingOpen) {
+        timers.forEach((tid) => clearTimeout(tid));
+        timers.clear();
         stack.innerHTML = '';
         return;
       }
       const toastItems = reminders.filter((r) => !app.dismissedToasts.has(r.key)).slice(0, 2);
-      stack.innerHTML = toastItems.map((r) => `
-        <div class="rem-toast is-${r.urgency}" role="alert">
+      const wantKeys = new Set(toastItems.map((r) => r.key));
+      // 移除已失效或已被忽略的现有 toast（带滑出）
+      stack.querySelectorAll('.rem-toast[data-toast-key]').forEach((el) => {
+        const k = el.dataset.toastKey;
+        if (!wantKeys.has(k) && !el.classList.contains('is-exit')) {
+          closeToastEl(k, el);
+        }
+      });
+      for (const r of toastItems) {
+        const existing = stack.querySelector(`.rem-toast[data-toast-key="${CSS.escape(r.key)}"]`);
+        if (existing) continue;
+        const el = document.createElement('div');
+        el.className = `rem-toast is-${r.urgency}`;
+        el.dataset.toastKey = r.key;
+        el.setAttribute('role', 'alert');
+        el.innerHTML = `
           <div class="rem-toast-head">
             <span>${escapeHtml(r.title)}</span>
             <button type="button" class="dr-close" style="width:20px;height:20px;font-size:14px;" data-toast-close="${escapeHtml(r.key)}" aria-label="关闭">×</button>
@@ -4389,12 +4452,18 @@
             <button type="button" class="btn" style="height:22px;font-size:11px;padding:0 8px;" data-rem-snooze="${escapeHtml(r.key)}">稍后 2h</button>
             <button type="button" class="btn" style="height:22px;font-size:11px;padding:0 8px;" data-rem-dismiss="${escapeHtml(r.key)}">不再提醒</button>
           </div>
-        </div>
-      `).join('');
-      stack.querySelectorAll('[data-toast-close]').forEach((b) => b.onclick = () => { app.dismissedToasts.add(b.dataset.toastClose); refreshReminders(false); });
-      stack.querySelectorAll('[data-rem-open]').forEach((b) => b.onclick = () => openDrawer(b.dataset.remOpen));
-      stack.querySelectorAll('[data-rem-snooze]').forEach((b) => b.onclick = () => dismissReminder(b.dataset.remSnooze, 2));
-      stack.querySelectorAll('[data-rem-dismiss]').forEach((b) => b.onclick = () => dismissReminder(b.dataset.remDismiss, 0));
+        `;
+        el.querySelector('[data-toast-close]').onclick = () => closeToastEl(r.key, el);
+        el.querySelector('[data-rem-open]').onclick = () => { closeToastEl(r.key, el); openDrawer(r.eventId); };
+        el.querySelector('[data-rem-snooze]').onclick = () => { closeToastEl(r.key, el); dismissReminder(r.key, 2); };
+        el.querySelector('[data-rem-dismiss]').onclick = () => { closeToastEl(r.key, el); dismissReminder(r.key, 0); };
+        stack.appendChild(el);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (el.isConnected && !el.classList.contains('is-exit')) el.classList.add('is-enter');
+        }));
+        const tid = setTimeout(() => closeToastEl(r.key, el), 3000);
+        timers.set(r.key, tid);
+      }
 
       // 浏览器系统通知（去重）
       if (allowNotify && app.settings.browserNotify) {
@@ -5009,7 +5078,10 @@
       }, 125);
     }
 
+    let treeToggleTimer = 0;
     function render() {
+      clearTimeout(treeToggleTimer);
+      treeToggleTimer = 0;
       if (typeof hideTooltip === 'function') hideTooltip();
       document.querySelectorAll('[data-view]').forEach((b) => {
         b.classList.toggle('is-active', b.dataset.view === app.view);
@@ -5025,6 +5097,10 @@
 
     /* ============ 视图 1：深色 Meego 双栏甘特排期图 ============ */
     function renderGantt(container, list) {
+      if (renderGantt._bleedRaf) {
+        cancelAnimationFrame(renderGantt._bleedRaf);
+        renderGantt._bleedRaf = 0;
+      }
       const now = Date.now();
       const today = startOfDay(new Date(now));
       const groups = buildGroups(list);
@@ -5032,6 +5108,8 @@
       // 扩展时间轴至当前时间前 2 个月 ~ 后 3 个月，支持横向滚动与拖动浏览
       const winStart = startOfDay(new Date(today.getFullYear(), today.getMonth() - 2, today.getDate()));
       const winEnd = startOfDay(new Date(today.getFullYear(), today.getMonth() + 3, today.getDate()));
+      const winStartMs = winStart.getTime();
+      const winEndMs = winEnd.getTime();
       const totalDays = Math.max(30, Math.round((winEnd - winStart) / DAY_MS));
       const availW = Math.max(640, (container.clientWidth || window.innerWidth - 56) - (app.layout === 'gantt' ? 0 : app.leftWidth) - 8);
       const dayW = ZOOM_PX[app.zoom] || 22;
@@ -5044,7 +5122,7 @@
           let gMin = Infinity, gMax = -Infinity;
           for (const ev of g.items) {
             const s = parseDate(ev.startTime)?.getTime();
-            const e = parseDate(ev.endTime)?.getTime() ?? (s ? s + 30 * DAY_MS : null);
+            const e = parseDate(ev.endTime)?.getTime() ?? winEndMs;
             if (s && s < gMin) gMin = s;
             if (e && e > gMax) gMax = e;
           }
@@ -5064,7 +5142,7 @@
             let sMin = Infinity, sMax = -Infinity;
             for (const ev of gItems) {
               const s = parseDate(ev.startTime)?.getTime();
-              const e = parseDate(ev.endTime)?.getTime() ?? (s ? s + 30 * DAY_MS : null);
+              const e = parseDate(ev.endTime)?.getTime() ?? winEndMs;
               if (s && s < sMin) sMin = s;
               if (e && e > sMax) sMax = e;
             }
@@ -5089,10 +5167,15 @@
         else months[months.length - 1].days++;
       }
 
-      const todayOffsetPx = ((now - winStart.getTime()) / DAY_MS) * dayW;
+      const todayOffsetPx = ((now - winStartMs) / DAY_MS) * dayW;
+      const syncToggleAllBtn = () => {
+        const btn = document.getElementById('btn-toggle-all');
+        if (!btn) return;
+        const allCol = groups.length > 0 && groups.every((g) => app.collapsed.has(g.key));
+        btn.textContent = allCol ? '展开全部' : '收起全部';
+      };
+      syncToggleAllBtn();
 
-      const winStartMs = winStart.getTime();
-      const winEndMs = winEnd.getTime();
       const buildDensityHtml = (items, barStartMs, barEndMs, fallbackColor, multiByGame) => {
         const spanMs = Math.max(1, barEndMs - barStartMs);
         return items.map((ev) => {
@@ -5104,7 +5187,7 @@
           const lp = ((s - barStartMs) / spanMs) * 100;
           const wp = ((e - barStartMs) / spanMs) * 100 - lp;
           const segColor = multiByGame ? (getGameInfo(ev.gameId).color || fallbackColor) : fallbackColor;
-          return `<span class="rollup-seg" style="left:${lp.toFixed(2)}%;width:${wp.toFixed(2)}%;background:${hexToRgba(segColor, 0.14)}"></span>`;
+          return `<span class="rollup-seg" style="left:${lp.toFixed(2)}%;width:${wp.toFixed(2)}%;background:${hexToRgba(segColor, 0.22)}"></span>`;
         }).join('');
       };
 
@@ -5128,7 +5211,7 @@
                   <button type="button" class="tree-arrow ${isCol ? 'is-collapsed' : ''}" data-toggle-group="${escapeHtml(r.group.key)}" aria-label="展开或收起">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
                   </button>
-                  <span class="grp-dot" style="background:${r.group.color}"></span>
+                  <span class="grp-dot" style="background:${escapeHtml(r.group.color)}"></span>
                   <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(r.group.label)}</span>
                   ${gVer ? `<span class="game-ver-pill">${escapeHtml(gVer)}</span>` : ''}
                   <span class="grp-count">${r.group.items.length}</span>
@@ -5161,7 +5244,7 @@
                   <span class="grp-count">${r.items.length}</span>
                 </div>
                 <div class="cell"></div>
-                <div class="cell cell-mono" style="font-size:11px;color:var(--text-3);">${r.gMin < Infinity ? `${fmtMD(new Date(r.gMin).toISOString())}–${fmtMD(new Date(r.gMax).toISOString())}` : ''}</div>
+                <div class="cell cell-mono" style="font-size:11px;color:var(--text-3);">${r.gMin < Infinity ? `${fmtMD(new Date(r.gMin).toISOString())}–${r.items.some((e) => !e.endTime) ? '∞' : fmtMD(new Date(r.gMax).toISOString())}` : ''}</div>
                 <div class="cell"></div>
                 <div class="cell col-extra"></div>
                 <div class="cell col-extra"></div>
@@ -5268,10 +5351,10 @@
         const displayTitle = `${es.claimed ? '✓ ' : ''}${ev.title || ''}`;
         let titleEstW = 0;
         for (const ch of displayTitle) titleEstW += ch.charCodeAt(0) > 255 ? 12 : 6.8;
-        // 标题优先三级降级：长条内显并随标题一起左吸边；中条奖励外挂条右；极短条标题与奖励一并外挂条右
+        // 标题优先三级降级：长条内显并随标题一起左吸边；中条奖励外挂条右；极短/窄条标题与奖励一并外挂条右
         const canOut = x2 + 80 < canvasW;
-        const outerTitle = w < 90 && canOut;
-        const innerReward = !!rewardInfo && !outerTitle && w >= Math.max(340, titleEstW + 130);
+        const outerTitle = (w < 90 || (w < 130 && titleEstW > w - 18)) && canOut;
+        const innerReward = !!rewardInfo && !outerTitle && w >= Math.max(340, titleEstW + 150);
         const giftSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;vertical-align:-1px;"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8m0 0V6.5A2.5 2.5 0 1 1 16.5 8"/></svg>';
         const innerRewardHtml = innerReward
           ? `<span class="g-bar-reward ${rewardInfo.isReward ? '' : 'is-info'}" title="${escapeHtml(ev.rewards || rewardInfo.text)}">${rewardInfo.isReward ? giftSvg : ''}<span class="bar-rew-txt">${escapeHtml(rewardInfo.text)}</span></span>`
@@ -5288,7 +5371,7 @@
         }
         const outerLeft = Math.min(canvasW - 10, x2 + (isUrgent ? 10 : 7));
         const outerTitleHint = [displayTitle, ev.rewards || (rewardInfo ? rewardInfo.text : '')].filter(Boolean).join(' · ');
-        const outerRewardHtml = outerParts.length && x2 + 60 < canvasW
+        const outerRewardHtml = outerParts.length && canOut
           ? `<span class="tl-bar-reward" style="left:${outerLeft}px" title="${escapeHtml(outerTitleHint)}">${outerParts.join('')}</span>`
           : '';
 
@@ -5385,9 +5468,8 @@
             <div class="tl-head">
               <div class="tl-months">
                 ${months.map((m) => `<div class="tl-month" style="width:${m.days * dayW}px"><span class="tl-month-label">${m.label}</span></div>`).join('')}
-                <span class="today-flag" style="left:${todayOffsetPx}px">今天</span>
               </div>
-              <div class="tl-days">${daysHtml}</div>
+              <div class="tl-days">${daysHtml}<span class="today-flag" style="left:${todayOffsetPx}px">今天<b>${today.getDate()}</b></span></div>
             </div>
             <div class="tl-body" style="min-height:${Math.max(visYIdx * 36, 120)}px">
               <div class="tl-bg-grid">${bgColsHtml}</div>
@@ -5452,13 +5534,15 @@
       });
 
       // 单一纵向滚动源（彻底消除双栏异步回写导致的滑到底过早减速）
+      const leftPane = document.getElementById('gantt-left');
       const bleedItems = [...leftBody.querySelectorAll('.row-left-bleed')].map((el) => ({
         el,
         x1: Number(el.dataset.bleedX1) || 0,
         x2: Number(el.dataset.bleedX2) || 0,
+        shown: false,
       }));
       let lastBleedSl = -1;
-      let bleedRaf = 0;
+      let bleedMaxW = Math.min(210, Math.max(80, (leftPane?.clientWidth || app.leftWidth || 360) * 0.65));
       const syncLeftBleed = (force = false) => {
         if (app.layout !== 'split') return;
         const sl = rightPane.scrollLeft;
@@ -5468,13 +5552,15 @@
           const item = bleedItems[i];
           if (item.x1 < sl && item.x2 > sl) {
             const offLeft = sl - item.x1;
-            const bw = Math.min(210, offLeft);
+            const bw = Math.min(bleedMaxW, offLeft);
             const op = Math.min(1, 0.34 + (offLeft / 80) * 0.66);
-            item.el.style.width = `${bw.toFixed(1)}px`;
+            item.el.style.transform = `scaleX(${(bw / 210).toFixed(3)}) translateZ(0)`;
             item.el.style.opacity = op.toFixed(2);
-          } else if (item.el.style.opacity !== '0') {
-            item.el.style.width = '0px';
+            item.shown = true;
+          } else if (item.shown) {
+            item.el.style.transform = 'scaleX(0) translateZ(0)';
             item.el.style.opacity = '0';
+            item.shown = false;
           }
         }
       };
@@ -5488,13 +5574,21 @@
       rightPane.addEventListener('scroll', () => {
         if (app.layout !== 'split') return;
         leftBody.scrollTop = rightPane.scrollTop;
-        if (rightPane.scrollLeft !== lastBleedSl && !bleedRaf) {
-          bleedRaf = requestAnimationFrame(() => {
-            bleedRaf = 0;
+        if (rightPane.scrollLeft !== lastBleedSl && !renderGantt._bleedRaf) {
+          renderGantt._bleedRaf = requestAnimationFrame(() => {
+            renderGantt._bleedRaf = 0;
             syncLeftBleed(false);
           });
         }
       }, { passive: true });
+      if (renderGantt._onResize) window.removeEventListener('resize', renderGantt._onResize);
+      renderGantt._onResize = () => {
+        if (!container.contains(leftPane)) return;
+        bleedMaxW = Math.min(210, Math.max(80, (leftPane?.clientWidth || app.leftWidth || 360) * 0.65));
+        syncBottomPad();
+        syncLeftBleed(true);
+      };
+      window.addEventListener('resize', renderGantt._onResize);
       leftBody.addEventListener('wheel', (e) => {
         if (app.layout !== 'split') return;
         if (e.ctrlKey || e.metaKey) return;
@@ -5555,9 +5649,12 @@
         const depSvg = container.querySelector('.dep-svg');
         if (depSvg) depSvg.style.opacity = '0';
 
-        // 动效完成后精准重算 SVG 衔接线与滚动容器高度
-        clearTimeout(animateTreeToggle._t);
-        animateTreeToggle._t = setTimeout(() => {
+        // 动效完成后精准重算 SVG 衔接线与滚动容器高度（防止切视图/筛选竞态）
+        syncToggleAllBtn();
+        clearTimeout(treeToggleTimer);
+        treeToggleTimer = setTimeout(() => {
+          treeToggleTimer = 0;
+          if (app.view !== 'gantt' || !container.contains(leftBody)) return;
           const tlBody = container.querySelector('.tl-body');
           const visibleCount = container.querySelectorAll('.tl-row:not(.is-row-hidden)').length;
           if (tlBody) tlBody.style.minHeight = `${Math.max(visibleCount * 36, 120)}px`;
@@ -5605,7 +5702,6 @@
       });
 
       const splitter = document.getElementById('gantt-splitter');
-      const leftPane = document.getElementById('gantt-left');
       splitter.addEventListener('mousedown', (e) => {
         e.preventDefault();
         splitter.classList.add('is-dragging');
@@ -5615,6 +5711,8 @@
           const nw = Math.max(260, Math.min(window.innerWidth * 0.72, startW + (ev.clientX - startX)));
           app.leftWidth = nw;
           leftPane.style.setProperty('--left-w', `${nw}px`);
+          bleedMaxW = Math.min(210, Math.max(80, nw * 0.65));
+          syncLeftBleed(true);
           localStorage.setItem('meego_dark_left_w', String(Math.round(nw)));
         };
         const onUp = () => {
@@ -6130,9 +6228,20 @@
     });
     document.getElementById('btn-toggle-all').addEventListener('click', (e) => {
       const groups = buildGroups(getFilteredEvents());
-      const allCol = groups.every((g) => app.collapsed.has(g.key));
-      if (allCol) { app.collapsed.clear(); e.currentTarget.textContent = '收起全部'; }
-      else { groups.forEach((g) => app.collapsed.add(g.key)); e.currentTarget.textContent = '展开全部'; }
+      const useSub = isMultiGameView() && (app.groupBy === 'category' || app.groupBy === 'status');
+      const allCol = groups.length > 0 && groups.every((g) => app.collapsed.has(g.key));
+      if (allCol) {
+        app.collapsed.clear();
+        e.currentTarget.textContent = '收起全部';
+      } else {
+        groups.forEach((g) => {
+          app.collapsed.add(g.key);
+          if (useSub) {
+            for (const ev of g.items) app.collapsed.add(`sub:${g.key}:${ev.gameId || 'hsr'}`);
+          }
+        });
+        e.currentTarget.textContent = '展开全部';
+      }
       render();
     });
     document.getElementById('btn-today').addEventListener('click', () => {

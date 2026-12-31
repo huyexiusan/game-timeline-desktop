@@ -2,7 +2,12 @@
 <html lang="zh-CN" data-theme="dark" data-glass="on">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#141925" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-256.png" />
   <meta name="referrer" content="no-referrer" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Crect x='12' y='12' width='232' height='232' rx='54' fill='%23141925'/%3E%3Crect x='40' y='64' width='132' height='24' rx='12' fill='%237c6cf0'/%3E%3Crect x='78' y='102' width='138' height='24' rx='12' fill='%232ea7d6'/%3E%3Crect x='48' y='140' width='114' height='24' rx='12' fill='%23e69b27'/%3E%3Crect x='94' y='178' width='108' height='24' rx='12' fill='%2334b89a'/%3E%3Cpolygon points='184,76 196,64 208,76 196,88' fill='%23e05b5b'/%3E%3Cline x1='128' y1='42' x2='128' y2='220' stroke='%234c82ff' stroke-width='8' stroke-linecap='round'/%3E%3Ccircle cx='128' cy='42' r='10' fill='%236b98ff'/%3E%3C/svg%3E" />
   <title>游戏活动排期 · 多游戏实时活动日历</title>
@@ -2886,15 +2891,241 @@
     }
 
     @media (max-width: 960px) {
-      .rail { display: none; }
       .kpi-strip { display: none; }
-      .hero-deck { height: 184px; }
+      .hero-deck { height: 176px; }
       .hero-thumbs { display: none; }
-      .gantt-left { width: 220px !important; min-width: 200px; }
+      .gantt-left { width: 220px !important; min-width: 196px; }
       .left-head, .left-row { grid-template-columns: 1fr 68px; }
       .left-head > :nth-child(3), .left-row > :nth-child(3),
       .left-head > :nth-child(4), .left-row > :nth-child(4) { display: none; }
       .search-box input { width: 126px; }
+    }
+
+    /* ================= 手机端竖屏响应式适配 ================= */
+    @media (max-width: 768px) {
+      .app {
+        flex-direction: column;
+        height: 100dvh;
+        width: 100vw;
+      }
+      .rail {
+        width: 100%;
+        flex: 0 0 auto;
+        height: auto;
+        min-height: 48px;
+        flex-direction: row;
+        align-items: center;
+        padding: calc(6px + env(safe-area-inset-top, 0px)) 8px 6px;
+        gap: 6px;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+        overflow-x: auto;
+        overflow-y: hidden;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(13, 15, 21, 0.94) !important;
+      }
+      :root[data-theme="light"] .rail { background: rgba(244, 245, 248, 0.96) !important; }
+      .rail::-webkit-scrollbar { display: none; }
+      .rail-logo { width: 28px; height: 28px; margin-bottom: 0; flex: 0 0 28px; }
+      .rail-logo svg { width: 28px; height: 28px; }
+      .rail-sep { width: 1px; height: 22px; margin: 0 2px; flex: 0 0 1px; }
+      .rail-spacer { display: none; }
+      #game-rail-list {
+        flex-direction: row !important;
+        max-height: none !important;
+        width: auto !important;
+        overflow-x: visible !important;
+        overflow-y: hidden !important;
+        gap: 5px !important;
+        flex: 0 0 auto;
+      }
+      .game-rail-btn {
+        width: auto;
+        min-width: 38px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11.5px;
+        flex: 0 0 auto;
+      }
+      .game-rail-btn .g-ind {
+        left: 6px;
+        right: 6px;
+        top: auto;
+        bottom: -6px;
+        width: auto;
+        height: 2.5px;
+        border-radius: 2px;
+      }
+      .game-rail-btn::after { display: none !important; }
+
+      .workspace { min-height: 0; flex: 1; }
+      .topbar {
+        height: auto;
+        min-height: 0;
+        padding: 7px 10px;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(16, 19, 27, 0.92) !important;
+      }
+      :root[data-theme="light"] .topbar { background: rgba(255, 255, 255, 0.94) !important; }
+      .topbar-left {
+        width: 100%;
+        min-width: 0;
+        gap: 6px;
+      }
+      .brand-title { font-size: 13px; white-space: nowrap; }
+      .topbar-right {
+        width: 100%;
+        gap: 6px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 1px;
+      }
+      .topbar-right::-webkit-scrollbar { display: none; }
+      .topbar-right > * { flex-shrink: 0; }
+      #btn-hero-toggle, #btn-glass { font-size: 11.5px; padding: 0 8px; }
+      #btn-codes { font-size: 11.5px; padding: 0 8px; }
+      #btn-refresh { font-size: 11.5px; padding: 0 8px; }
+      #btn-new-manual { font-size: 11.5px; padding: 0 9px; }
+
+      .hero-deck { height: auto !important; min-height: 152px; }
+      .hero-info {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        padding: 12px 14px 14px;
+        background: linear-gradient(90deg, rgba(13, 16, 23, 0.88) 0%, rgba(13, 16, 23, 0.66) 68%, rgba(13, 16, 23, 0.34) 100%) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      :root[data-theme="light"] .hero-info {
+        background: linear-gradient(90deg, rgba(17, 20, 28, 0.82) 0%, rgba(17, 20, 28, 0.56) 72%, rgba(17, 20, 28, 0.25) 100%) !important;
+      }
+      .hero-title { font-size: 16.5px; line-height: 1.25; }
+      .hero-sub { font-size: 11.5px; max-width: 100%; }
+      .hero-actions { margin-top: 9px; gap: 6px; }
+      .hero-nav { display: none; }
+
+      .viewbar {
+        height: auto;
+        min-height: 40px;
+        padding: 0 10px;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        flex-wrap: nowrap;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(16, 19, 27, 0.90) !important;
+      }
+      :root[data-theme="light"] .viewbar { background: rgba(248, 249, 252, 0.94) !important; }
+      .viewbar::-webkit-scrollbar { display: none; }
+      .view-tabs { height: 40px; flex-shrink: 0; gap: 10px; }
+      .vtab { font-size: 12px; white-space: nowrap; }
+      .toolbar-tools { flex-shrink: 0; gap: 6px; }
+      .search-box input { width: 118px; font-size: 12px; }
+
+      .multi-focus-strip {
+        padding: 6px 10px;
+        gap: 6px;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(16, 19, 27, 0.88) !important;
+      }
+      :root[data-theme="light"] .multi-focus-strip { background: rgba(245, 246, 250, 0.94) !important; }
+      .mf-label { display: none; }
+      .mf-game-chip { height: 26px; font-size: 11px; padding: 0 8px; }
+
+      /* 手机端清单表格卡片化：零横向滚动、零竖排挤字 */
+      .list-wrap { padding: 10px 10px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      .bitable-group { overflow: hidden; }
+      .bt-table thead { display: none; }
+      .bt-table, .bt-table tbody { display: block; width: 100%; }
+      .bt-table tbody tr {
+        display: grid;
+        grid-template-columns: 28px minmax(0, 1fr) auto;
+        grid-template-areas:
+          "chk title rem"
+          "chk reward reward";
+        align-items: center;
+        gap: 4px 8px;
+        padding: 10px 11px;
+        border-bottom: 1px solid var(--border-light);
+      }
+      .bt-table tbody tr:last-child { border-bottom: 0; }
+      .bt-table td {
+        display: block;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bt-table td:nth-child(1) { grid-area: chk; overflow: visible; }
+      .bt-table td:nth-child(2) { grid-area: title; }
+      .bt-table td:nth-child(3),
+      .bt-table td:nth-child(4),
+      .bt-table td:nth-child(6) { display: none; }
+      .bt-table td:nth-child(5) { grid-area: rem; font-size: 11px; text-align: right; }
+      .bt-table td:nth-child(7) { grid-area: reward; font-size: 11.5px; color: var(--text-3); }
+      .bt-name-cell { gap: 6px; }
+      .bt-thumb { width: 32px; height: 22px; flex-shrink: 0; }
+
+      /* 手机端月历 & 甘特触控体验 */
+      .cal-wrap { padding: 8px 6px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .cal-nav { height: auto; min-height: 40px; padding: 8px 10px; gap: 6px; flex-wrap: wrap; min-width: 0; }
+      .cal-title { font-size: 14px; min-width: auto; }
+      .cal-grid, .cal-weekdays { min-width: 560px; }
+      .gantt-left { width: 158px !important; min-width: 140px; }
+      .gantt-resizer { display: none; }
+      .left-head, .left-row { grid-template-columns: 1fr; }
+      .left-head > :nth-child(n+2), .left-row > :nth-child(n+2) { display: none; }
+
+      /* 手机端弹窗统一底部抽屉化（父容器已取消 backdrop-filter，fixed 相对视口定位） */
+      .codes-popover,
+      .reminder-popover,
+      .filter-popover,
+      .glass-popover,
+      .cal-popover {
+        position: fixed !important;
+        left: 10px !important;
+        right: 10px !important;
+        top: auto !important;
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+        width: auto !important;
+        max-height: 76dvh !important;
+        border-radius: 12px !important;
+        transform-origin: bottom center !important;
+        z-index: 840 !important;
+      }
+      .dd-menu {
+        position: fixed !important;
+        left: 12px !important;
+        right: 12px !important;
+        top: auto !important;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+        min-width: 0 !important;
+        z-index: 840 !important;
+      }
+      .drawer {
+        width: 100vw !important;
+        max-width: 100vw !important;
+      }
+      .dr-body { padding: 14px 14px calc(28px + env(safe-area-inset-bottom, 0px)); }
+      .modal-card { width: min(96vw, 560px) !important; max-height: 88dvh !important; }
+      /* 手机端隐藏常驻右下角提醒堆叠，避免遮挡内容（顶栏铃铛红点可一键打开） */
+      .toast-stack { display: none !important; }
     }
   </style>
 </head>
@@ -3429,6 +3660,161 @@
   <script type="module">
     import { evaluateReminders, requestNotificationPermission, sendBrowserNotification } from './js/notifications.js';
     import { downloadICS } from './js/ics.js';
+
+    const IS_STATIC_MODE = Boolean(window.__GEC_STATIC_MODE__);
+    const STATIC_STATE_KEY = 'gec_static_state_v1';
+    const STATIC_MANUAL_KEY = 'gec_static_manual_v1';
+
+    function makeJsonResponse(payload, status = 200) {
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        async json() { return payload; },
+      };
+    }
+
+    function readStaticState() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STATIC_STATE_KEY) || '{}');
+        return {
+          settings: {
+            autoRefreshMinutes: 30,
+            region: 'cn',
+            theme: 'dark',
+            remindBeforeStartHours: 24,
+            remindBeforeEndHours: 24,
+            browserNotify: false,
+            disabledGames: [],
+            onboardingDone: false,
+            ...(raw.settings || {}),
+          },
+          eventStates: raw.eventStates && typeof raw.eventStates === 'object' ? raw.eventStates : {},
+          dismissedReminders: raw.dismissedReminders && typeof raw.dismissedReminders === 'object' ? raw.dismissedReminders : {},
+        };
+      } catch {
+        return {
+          settings: { autoRefreshMinutes: 30, region: 'cn', theme: 'dark', remindBeforeStartHours: 24, remindBeforeEndHours: 24, browserNotify: false, disabledGames: [], onboardingDone: false },
+          eventStates: {},
+          dismissedReminders: {},
+        };
+      }
+    }
+
+    function writeStaticState(state) {
+      try { localStorage.setItem(STATIC_STATE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function readStaticManual() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STATIC_MANUAL_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeStaticManual(list) {
+      try { localStorage.setItem(STATIC_MANUAL_KEY, JSON.stringify(list)); } catch {}
+    }
+
+    async function apiFetch(inputUrl, options = {}) {
+      if (!IS_STATIC_MODE) return fetch(inputUrl, options);
+      const method = String(options.method || 'GET').toUpperCase();
+      const parsed = new URL(inputUrl, window.location.href);
+      const pathname = parsed.pathname;
+      const body = options.body ? JSON.parse(options.body) : {};
+
+      if (pathname === '/api/games' && method === 'GET') {
+        return fetch('./static-data/games.json');
+      }
+      if (pathname === '/api/wallpapers' && method === 'GET') {
+        return makeJsonResponse({ wallpapers: [], source: 'static' });
+      }
+      if (pathname === '/api/codes' && method === 'GET') {
+        const region = parsed.searchParams.get('region') === 'global' ? 'global' : 'cn';
+        const bust = parsed.searchParams.get('refresh') === '1' ? `?t=${Date.now()}` : '';
+        return fetch(`./static-data/codes-${region}.json${bust}`);
+      }
+      if ((pathname === '/api/events' && method === 'GET') || (pathname === '/api/refresh' && method === 'POST')) {
+        const region = (method === 'POST' ? body.region : parsed.searchParams.get('region')) === 'global' ? 'global' : 'cn';
+        const bust = method === 'POST' ? `?t=${Date.now()}` : '';
+        const res = await fetch(`./static-data/events-${region}.json${bust}`);
+        const data = await res.json();
+        const manual = readStaticManual().filter((e) => !e.region || e.region === region);
+        const seen = new Set((data.events || []).map((e) => e.id));
+        const merged = [...(data.events || []), ...manual.filter((e) => !seen.has(e.id))];
+        return makeJsonResponse({ events: merged, meta: { ...(data.meta || {}), staticMode: true } });
+      }
+      if (pathname === '/api/state' && method === 'GET') {
+        return makeJsonResponse(readStaticState());
+      }
+      if (pathname === '/api/state/settings' && method === 'PUT') {
+        const st = readStaticState();
+        st.settings = { ...st.settings, ...body };
+        writeStaticState(st);
+        return makeJsonResponse({ settings: st.settings, nextRefreshAt: null });
+      }
+      const evStateMatch = pathname.match(/^\/api\/state\/events\/(.+)$/);
+      if (evStateMatch && method === 'PUT') {
+        const eid = decodeURIComponent(evStateMatch[1]);
+        const st = readStaticState();
+        const prev = st.eventStates[eid] || { participated: false, claimed: false, note: '', muted: false };
+        st.eventStates[eid] = { ...prev, ...body, updatedAt: new Date().toISOString() };
+        writeStaticState(st);
+        return makeJsonResponse({ eventId: eid, state: st.eventStates[eid] });
+      }
+      if (pathname === '/api/state/reminders/dismiss' && method === 'POST') {
+        const st = readStaticState();
+        st.dismissedReminders[body.key] = body.snoozeUntil || 'dismissed';
+        writeStaticState(st);
+        return makeJsonResponse({ dismissedReminders: st.dismissedReminders });
+      }
+      if (pathname === '/api/manual-events' && method === 'POST') {
+        if (!body.title || !String(body.title).trim()) {
+          return makeJsonResponse({ errors: ['活动标题不能为空'] }, 400);
+        }
+        const list = readStaticManual();
+        const ev = {
+          id: `manual:${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          gameId: body.gameId || 'hsr',
+          region: body.region === 'global' ? 'global' : 'cn',
+          title: String(body.title).trim(),
+          category: body.category || 'event',
+          startTime: body.startTime || null,
+          endTime: body.endTime || null,
+          isLongTerm: !body.endTime,
+          isManual: true,
+          subtitle: '',
+          description: String(body.description || '').trim(),
+          bannerImage: null,
+          sourceUrl: null,
+          sourceId: null,
+          tags: String(body.tags || '').split(/[,，\s]+/).map((t) => t.trim()).filter(Boolean).concat(['手动添加']),
+          timeNote: null,
+          rewards: String(body.rewards || '').trim() || null,
+        };
+        list.push(ev);
+        writeStaticManual(list);
+        return makeJsonResponse({ event: ev }, 201);
+      }
+      const manualMatch = pathname.match(/^\/api\/manual-events\/(.+)$/);
+      if (manualMatch) {
+        const mid = decodeURIComponent(manualMatch[1]);
+        const list = readStaticManual();
+        if (method === 'PUT') {
+          const idx = list.findIndex((i) => i.id === mid);
+          if (idx === -1) return makeJsonResponse({ error: '手动活动不存在' }, 404);
+          list[idx] = { ...list[idx], ...body, id: mid, isManual: true };
+          writeStaticManual(list);
+          return makeJsonResponse({ event: list[idx] });
+        }
+        if (method === 'DELETE') {
+          writeStaticManual(list.filter((i) => i.id !== mid));
+          return makeJsonResponse({ ok: true });
+        }
+      }
+      return makeJsonResponse({ error: '静态模式不支持该接口' }, 404);
+    }
     const CATS = {
       version:   { label: '版本/维护',  darkColor: '#60a5fa', darkTrack: 'rgba(76, 130, 255, 0.16)', darkFill: 'rgba(76, 130, 255, 0.34)', darkText: '#dbeafe', lightColor: '#3370ff', lightTrack: '#e8f0ff', lightFill: 'rgba(51,112,255,0.22)', lightText: '#1d4ed8', order: 1 },
       banner:    { label: '卡池/跃迁',  darkColor: '#f472b6', darkTrack: 'rgba(236, 72, 153, 0.15)', darkFill: 'rgba(236, 72, 153, 0.33)', darkText: '#fce7f3', lightColor: '#d83988', lightTrack: '#fceef5', lightFill: 'rgba(216,57,136,0.2)', lightText: '#9d174d', order: 2 },
@@ -3459,7 +3845,8 @@
     const savedGlass = localStorage.getItem('meego_dark_glass');
     const savedBgOpacity = Number(localStorage.getItem('meego_v2_bg_opacity'));
     const savedBgBlur = Number(localStorage.getItem('meego_v2_bg_blur'));
-    const savedBgMode = localStorage.getItem('meego_v2_bg_mode') || 'toplist';
+    const isMobileViewport = window.innerWidth <= 768;
+    const savedBgMode = localStorage.getItem('meego_v2_bg_mode') || (IS_STATIC_MODE ? 'follow' : 'toplist');
     const savedWpIdx = Number(localStorage.getItem('meego_v2_wp_idx')) || 0;
 
     const app = {
@@ -3467,7 +3854,7 @@
       glassOn: savedGlass === null ? true : savedGlass === '1',
       bgOpacity: Number.isFinite(savedBgOpacity) && localStorage.getItem('meego_v2_bg_opacity') !== null ? savedBgOpacity : 42,
       bgBlur: Number.isFinite(savedBgBlur) && localStorage.getItem('meego_v2_bg_blur') !== null ? savedBgBlur : 0,
-      bgMode: ['toplist', 'follow', 'version'].includes(savedBgMode) ? savedBgMode : 'toplist',
+      bgMode: ['toplist', 'follow', 'version'].includes(savedBgMode) ? savedBgMode : (IS_STATIC_MODE ? 'follow' : 'toplist'),
       wallpapers: [],
       wpIndex: savedWpIdx,
       codesData: null,
@@ -3488,7 +3875,7 @@
       onboardingRegion: 'cn',
       games: [],
       versions: {},
-      view: 'gantt',
+      view: isMobileViewport ? 'list' : 'gantt',
       layout: 'split',
       groupBy: 'game',
       singleGroupBy: 'category',
@@ -3649,15 +4036,15 @@
       if (refBtn) refBtn.classList.add('is-loading');
       try {
         const [gRes, evRes, stRes] = await Promise.all([
-          fetch('/api/games'),
+          apiFetch('/api/games'),
           force
-            ? fetch('/api/refresh', {
+            ? apiFetch('/api/refresh', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ region: app.region }),
               })
-            : fetch(`/api/events?region=${app.region}`),
-          fetch('/api/state'),
+            : apiFetch(`/api/events?region=${app.region}`),
+          apiFetch('/api/state'),
         ]);
         const gData = await gRes.json();
         const evData = await evRes.json();
@@ -3825,7 +4212,7 @@
       app.dismissedToasts.add(key);
       refreshReminders(false);
       try {
-        const res = await fetch('/api/state/reminders/dismiss', {
+        const res = await apiFetch('/api/state/reminders/dismiss', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ key, snoozeUntil }),
@@ -4385,7 +4772,7 @@
       render();
       if (app.selectedId === eventId) openDrawer(eventId);
       try {
-        const res = await fetch(`/api/state/events/${encodeURIComponent(eventId)}`, {
+        const res = await apiFetch(`/api/state/events/${encodeURIComponent(eventId)}`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(patch),
@@ -5252,7 +5639,7 @@
         document.getElementById('dr-edit').onclick = () => openManualModal(ev);
         document.getElementById('dr-del').onclick = async () => {
           if (!confirm(`确定删除手动活动「${ev.title}」吗？`)) return;
-          const res = await fetch(`/api/manual-events/${encodeURIComponent(ev.id)}`, { method: 'DELETE' });
+          const res = await apiFetch(`/api/manual-events/${encodeURIComponent(ev.id)}`, { method: 'DELETE' });
           if (res.ok) {
             closeDrawer();
             showToast('已删除手动活动');
@@ -5588,7 +5975,7 @@
 
     async function loadWallpapers() {
       try {
-        const res = await fetch('/api/wallpapers');
+        const res = await apiFetch('/api/wallpapers');
         const data = await res.json();
         if (Array.isArray(data.wallpapers) && data.wallpapers.length > 0) {
           app.wallpapers = data.wallpapers;
@@ -5780,7 +6167,7 @@
       if (refBtn) { refBtn.disabled = true; refBtn.textContent = '刷新中'; }
       renderCodes();
       try {
-        const res = await fetch(`/api/codes?region=${app.region}${force ? '&refresh=1' : ''}`);
+        const res = await apiFetch(`/api/codes?region=${app.region}${force ? '&refresh=1' : ''}`);
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         app.codesData = data;
@@ -5807,7 +6194,10 @@
 
       const regionLabel = app.region === 'cn' ? '国服' : '国际服';
       if (tag) tag.textContent = regionLabel;
-      if (src) src.textContent = app.region === 'cn' ? '米游社前瞻接口 · 仅星铁/原神/绝区零' : '社区聚合 · 仅星铁/原神/绝区零（国服不可用）';
+      if (src) {
+      const modeHint = IS_STATIC_MODE ? ' · 在线静态快照（定时更新）' : '';
+      src.textContent = (app.region === 'cn' ? '米游社前瞻接口 · 仅星铁/原神/绝区零' : '社区聚合 · 仅星铁/原神/绝区零（国服不可用）') + modeHint;
+    }
 
       const data = app.codesData && app.codesData.region === app.region ? app.codesData : null;
       if (upd) {
@@ -5948,7 +6338,7 @@
       };
       const isEdit = Boolean(app.editingManualId);
       const url = isEdit ? `/api/manual-events/${encodeURIComponent(app.editingManualId)}` : '/api/manual-events';
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: isEdit ? 'PUT' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -6075,7 +6465,7 @@
         localStorage.setItem('meego_v2_onboarding_done', '1');
       } catch {}
       const patch = { disabledGames: nextDisabled, onboardingDone: true, region: app.region };
-      await fetch('/api/state/settings', {
+      await apiFetch('/api/state/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -6131,7 +6521,7 @@
         region: app.region,
         theme: app.theme,
       };
-      const res = await fetch('/api/state/settings', {
+      const res = await apiFetch('/api/state/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(patch),
@@ -6228,10 +6618,12 @@
       syncHeroHighlight();
     }, 8000);
 
+    document.querySelectorAll('.vtab').forEach((b) => b.classList.toggle('is-active', b.dataset.view === app.view));
     applyGlassState();
     loadData(false);
     loadCodes(false);
-    loadWallpapers();
+    if (!IS_STATIC_MODE) loadWallpapers();
+    else updateAmbientBg();
   </script>
 </body>
 </html>

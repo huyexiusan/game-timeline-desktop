@@ -27,6 +27,12 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function fmtErr(err) {
+  const msg = err?.message || String(err);
+  const cause = err?.cause?.code || err?.cause?.message || '';
+  return cause ? `${msg} [${cause}]` : msg;
+}
+
 async function withRetry(fn, { attempts = 3, baseDelayMs = 1500, label = '' } = {}) {
   let lastErr;
   for (let i = 1; i <= attempts; i++) {
@@ -36,7 +42,7 @@ async function withRetry(fn, { attempts = 3, baseDelayMs = 1500, label = '' } = 
       lastErr = err;
       if (i < attempts) {
         const wait = baseDelayMs * i;
-        console.warn(`[pages] retry ${i}/${attempts - 1} for ${label} after ${wait}ms (${err?.message || err})`);
+        console.warn(`[pages] retry ${i}/${attempts - 1} for ${label} after ${wait}ms (${fmtErr(err)})`);
         await sleep(wait);
       }
     }
@@ -94,7 +100,7 @@ async function buildRegionEvents(games, region, prevPayload) {
           version: prevVersions[g.id] || null,
           source: g.sourceLabel || '官方公告 API',
           warnings: [],
-          errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）本轮刷新失败，已沿用上一份缓存（${err?.message || err}）`],
+          errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）本轮刷新失败，已沿用上一份缓存（${fmtErr(err)}）`],
         });
       } else {
         results.push({
@@ -103,7 +109,7 @@ async function buildRegionEvents(games, region, prevPayload) {
           version: null,
           source: g.sourceLabel || '官方公告 API',
           warnings: [],
-          errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）实时拉取失败：${err?.message || err}`],
+          errors: [`${g.shortName || g.id}（${region === 'cn' ? '国服' : '国际服'}）实时拉取失败：${fmtErr(err)}`],
         });
       }
     }

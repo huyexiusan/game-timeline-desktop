@@ -6,6 +6,10 @@
 export const GENSHIN_ENDPOINTS = Object.freeze({
   cn: Object.freeze({
     baseUrl: 'https://hk4e-ann-api.mihoyo.com/common/hk4e_cn/announcement/api',
+    fallbackBaseUrls: Object.freeze([
+      'https://hk4e-api-static.mihoyo.com/common/hk4e_cn/announcement/api',
+      'https://hk4e-api.mihoyo.com/common/hk4e_cn/announcement/api',
+    ]),
     params: Object.freeze({
       game: 'hk4e',
       game_biz: 'hk4e_cn',
@@ -88,17 +92,30 @@ async function fetchJsonWithTimeout(url, { timeoutMs, fetchImpl, label }) {
  * @returns {Promise<{ listData: object, contentData: object, fetchedAt: string, region: 'cn'|'global', sourceUrl: string }>}
  */
 export async function fetchGenshinAnnouncements(region = 'cn', { timeoutMs = 12000, fetchImpl = fetch } = {}) {
-  const urls = buildGenshinAnnouncementUrls(region);
-  const [listData, contentData] = await Promise.all([
-    fetchJsonWithTimeout(urls.listUrl, { timeoutMs, fetchImpl, label: `getAnnList(${urls.region})` }),
-    fetchJsonWithTimeout(urls.contentUrl, { timeoutMs, fetchImpl, label: `getAnnContent(${urls.region})` }),
-  ]);
+  const key = region === 'global' ? 'global' : 'cn';
+  const cfg = GENSHIN_ENDPOINTS[key];
+  const qs = new URLSearchParams(cfg.params).toString();
+  const baseCandidates = [cfg.baseUrl, ...(cfg.fallbackBaseUrls || [])];
 
-  return {
-    listData,
-    contentData,
-    fetchedAt: new Date().toISOString(),
-    region: urls.region,
-    sourceUrl: urls.sourceUrl,
-  };
+  let lastErr;
+  for (const baseUrl of baseCandidates) {
+    const listUrl = `${baseUrl}/getAnnList?${qs}`;
+    const contentUrl = `${baseUrl}/getAnnContent?${qs}`;
+    try {
+      const [listData, contentData] = await Promise.all([
+        fetchJsonWithTimeout(listUrl, { timeoutMs, fetchImpl, label: `getAnnList(${key})` }),
+        fetchJsonWithTimeout(contentUrl, { timeoutMs, fetchImpl, label: `getAnnContent(${key})` }),
+      ]);
+      return {
+        listData,
+        contentData,
+        fetchedAt: new Date().toISOString(),
+        region: key,
+        sourceUrl: listUrl,
+      };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }

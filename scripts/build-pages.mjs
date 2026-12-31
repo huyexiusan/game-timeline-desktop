@@ -189,6 +189,65 @@ async function buildRegionCodes(region, prevPayload) {
   return { ...fresh, fromCache: true, stale: false, staticMode: true };
 }
 
+async function buildWallpapers(prevPayload) {
+  const prevItems = Array.isArray(prevPayload?.wallpapers) ? prevPayload.wallpapers : [];
+  try {
+    const items = [];
+    const seen = new Set();
+    // 顺序抓取 6 页并内置重试，避免触发 Wallhaven 45次/分钟 限流
+    for (let p = 1; p <= 6; p++) {
+      const apiUrl = `https://wallhaven.cc/api/v1/search?categories=010&purity=100&sorting=toplist&topRange=1M&atleast=1920x1080&ratios=16x9,21x9&page=${p}`;
+      const data = await withRetry(
+        async () => {
+          const resp = await fetch(apiUrl, {
+            headers: { 'User-Agent': 'GameEventCalendar/1.0' },
+            signal: AbortSignal.timeout(12000),
+          });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          return resp.json();
+        },
+        { attempts: 2, baseDelayMs: 1200, label: `wallhaven:p${p}` }
+      );
+      for (const w of data?.data || []) {
+        if (w.purity !== 'sfw' || !w.path || seen.has(w.id)) continue;
+        seen.add(w.id);
+        items.push({
+          id: w.id,
+          path: w.path,
+          thumb: w.thumbs?.large || w.thumbs?.small || w.path,
+          resolution: w.resolution || '',
+          fileType: w.file_type || '',
+          fileSize: Number(w.file_size) || 0,
+          favorites: w.favorites || 0,
+          url: w.url || `https://wallhaven.cc/w/${w.id}`,
+          source: w.source || '',
+        });
+      }
+      if (p < 6) await sleep(300);
+    }
+    const fastItems = items.filter((w) => !w.fileSize || w.fileSize <= 3.5 * 1024 * 1024);
+    const picked = (fastItems.length >= 20 ? fastItems : items).slice(0, 100);
+    if (picked.length === 0 && prevItems.length > 0) {
+      console.warn(`[pages] wallpapers empty, reusing ${prevItems.length} cached items`);
+      return { ...prevPayload, fromCache: true, stale: true, staticMode: true };
+    }
+    const fetchedAt = new Date().toISOString();
+    console.log(`[pages] wallpapers total=${picked.length}`);
+    return { wallpapers: picked, fromCache: true, stale: false, staticMode: true, source: 'Wallhaven SFW Toplist', fetchedAt };
+  } catch (err) {
+    console.warn(`[pages] wallpapers fetch failed (${fmtErr(err)}), fallback=${prevItems.length}`);
+    return {
+      wallpapers: prevItems,
+      fromCache: true,
+      stale: prevItems.length > 0,
+      staticMode: true,
+      source: 'Wallhaven SFW Toplist',
+      fetchedAt: prevPayload?.fetchedAt || new Date().toISOString(),
+      error: fmtErr(err),
+    };
+  }
+}
+
 async function copyDir(src, dst) {
   await fs.mkdir(dst, { recursive: true });
   const entries = await fs.readdir(src, { withFileTypes: true });
@@ -217,18 +276,20 @@ async function main() {
   const games = listGames();
   await fs.writeFile(path.join(dataDir, 'games.json'), JSON.stringify({ games }), 'utf8');
 
-  const [prevCnEv, prevGlEv, prevCnCd, prevGlCd] = await Promise.all([
+  const [prevCnEv, prevGlEv, prevCnCd, prevGlCd, prevWp] = await Promise.all([
     loadPreviousJson('events-cn.json'),
     loadPreviousJson('events-global.json'),
     loadPreviousJson('codes-cn.json'),
     loadPreviousJson('codes-global.json'),
+    loadPreviousJson('wallpapers.json'),
   ]);
 
-  const [cnEvents, globalEvents, cnCodes, globalCodes] = await Promise.all([
+  const [cnEvents, globalEvents, cnCodes, globalCodes, wallpapers] = await Promise.all([
     buildRegionEvents(games, 'cn', prevCnEv),
     buildRegionEvents(games, 'global', prevGlEv),
     buildRegionCodes('cn', prevCnCd),
     buildRegionCodes('global', prevGlCd),
+    buildWallpapers(prevWp),
   ]);
 
   await Promise.all([
@@ -236,6 +297,7 @@ async function main() {
     fs.writeFile(path.join(dataDir, 'events-global.json'), JSON.stringify(globalEvents), 'utf8'),
     fs.writeFile(path.join(dataDir, 'codes-cn.json'), JSON.stringify(cnCodes), 'utf8'),
     fs.writeFile(path.join(dataDir, 'codes-global.json'), JSON.stringify(globalCodes), 'utf8'),
+    fs.writeFile(path.join(dataDir, 'wallpapers.json'), JSON.stringify(wallpapers), 'utf8'),
   ]);
 
   const totalLiveEvents = cnEvents.events.length + globalEvents.events.length;

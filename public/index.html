@@ -1434,6 +1434,7 @@
     .left-body::-webkit-scrollbar { display: none; }
 
     .left-row {
+      position: relative;
       height: var(--row-h);
       display: grid;
       grid-template-columns: minmax(190px, 1fr) 68px 86px 84px;
@@ -1443,6 +1444,39 @@
       cursor: pointer;
       transition: background 0.1s ease;
     }
+    .left-row > .cell {
+      position: relative;
+      z-index: 1;
+    }
+    /* 甘特条左侧被表格盖住处的低透明毛玻璃透出层（提示左侧仍有延续） */
+    .row-left-bleed {
+      position: absolute;
+      right: 0;
+      top: 5px;
+      bottom: 5px;
+      width: 0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 0;
+      border-top-left-radius: 12px;
+      border-bottom-left-radius: 12px;
+      background: linear-gradient(
+        to left,
+        var(--bleed-c) 0%,
+        var(--bleed-c2) 44%,
+        transparent 100%
+      );
+      filter: blur(5px);
+      transform: translateZ(0);
+      will-change: width, opacity;
+      transition: opacity 0.12s ease, top 0.2s cubic-bezier(0.22, 1, 0.36, 1), bottom 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .row-left-bleed.is-lightcone { top: 8px; bottom: 8px; }
+    .row-left-bleed.is-group-bleed { top: 16px; bottom: 16px; filter: blur(3px); }
+    .left-row.is-group.is-collapsed .row-left-bleed.is-group-bleed { top: 8px; bottom: 8px; filter: blur(5px); }
+    .row-left-bleed.is-sub-bleed { top: 17px; bottom: 17px; filter: blur(2.5px); }
+    .left-row.is-subgroup.is-collapsed .row-left-bleed.is-sub-bleed { top: 11px; bottom: 11px; filter: blur(4px); }
+    :root[data-theme="light"] .row-left-bleed { filter: blur(4px); }
     .left-row:hover, .left-row.is-hover { background: var(--bg-hover); }
     .left-row.is-selected { background: var(--bg-selected); }
     .left-row.is-group {
@@ -1717,27 +1751,107 @@
     .tl-row.is-group { background: rgba(255, 255, 255, 0.02); }
     :root[data-theme="light"] .tl-row.is-group { background: rgba(245, 246, 247, 0.65); }
 
-    /* 经典 Meego 汇总括号条 */
+    /* 分组范围汇总条：展开为柔和细轨圆点，收起变形为毛玻璃密度胶囊 */
     .rollup-bar {
       position: absolute;
-      top: 13px;
-      height: 7px;
-      border-radius: 2px;
-      opacity: 0.86;
+      top: 17px;
+      height: 2px;
+      border-radius: 999px;
+      background: var(--rc-line);
+      border: 0 solid transparent;
       z-index: 5;
       pointer-events: none;
+      overflow: visible;
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.2s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .rollup-bar::before,
     .rollup-bar::after {
       content: "";
       position: absolute;
-      bottom: -4px;
-      width: 0;
-      height: 0;
-      border-top: 4px solid currentColor;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--rc);
+      transform: translateY(-50%);
+      box-shadow: 0 0 0 2px rgba(15, 18, 25, 0.65);
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
-    .rollup-bar::before { left: 0; border-right: 5px solid transparent; }
-    .rollup-bar::after { right: 0; border-left: 5px solid transparent; }
+    .rollup-bar::before { left: -2px; }
+    .rollup-bar::after { right: -2px; }
+    .rollup-bar.is-open-end::after { display: none; }
+    .rollup-bar.is-open-end {
+      background: linear-gradient(to right, var(--rc-line) 0%, var(--rc-line) 82%, transparent 100%);
+    }
+    :root[data-theme="light"] .rollup-bar::before,
+    :root[data-theme="light"] .rollup-bar::after {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.88);
+    }
+    .rollup-bar.is-collapsed {
+      top: 8px;
+      height: 20px;
+      border-radius: 10px;
+      background: var(--rc-soft);
+      border: 1px solid var(--rc-border);
+      backdrop-filter: blur(8px) saturate(1.22);
+      -webkit-backdrop-filter: blur(8px) saturate(1.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px rgba(0, 0, 0, 0.16);
+      overflow: clip;
+      display: flex;
+      align-items: center;
+    }
+    :root[data-theme="light"] .rollup-bar.is-collapsed {
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .rollup-bar.is-collapsed.is-open-end {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+      border-right-style: dashed;
+    }
+    .rollup-bar.is-collapsed::before,
+    .rollup-bar.is-collapsed::after {
+      opacity: 0;
+      transform: translateY(-50%) scale(0.35);
+    }
+    .rollup-density {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .rollup-bar.is-collapsed .rollup-density,
+    .sub-rollup-bar.is-collapsed .rollup-density {
+      opacity: 1;
+    }
+    .rollup-seg {
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 3px;
+      min-width: 2px;
+    }
+    .rollup-label {
+      position: sticky;
+      left: 10px;
+      z-index: 2;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text);
+      padding: 0 8px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.18s ease;
+    }
+    :root[data-theme="light"] .rollup-label { text-shadow: none; }
+    .rollup-bar.is-collapsed .rollup-label,
+    .sub-rollup-bar.is-collapsed .rollup-label {
+      opacity: 1;
+    }
 
     /* 深色高对比莫兰迪甘特条：未过时段清晰可见，已过时段饱和填充 */
     .g-bar {
@@ -2720,13 +2834,50 @@
     .sub-game-bar { width: 3px; height: 11px; border-radius: 2px; flex: 0 0 3px; }
     .sub-rollup-bar {
       position: absolute;
-      top: 16px;
-      height: 4px;
-      border-radius: 2px;
-      opacity: 0.52;
+      top: 17px;
+      height: 1.5px;
+      border-radius: 999px;
+      background: var(--rc-line);
+      border: 0 solid transparent;
       z-index: 5;
       pointer-events: none;
+      overflow: visible;
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), height 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-radius 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
+    .sub-rollup-bar::before,
+    .sub-rollup-bar::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--rc);
+      opacity: 0.82;
+      transform: translateY(-50%);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+    .sub-rollup-bar::before { left: -1px; }
+    .sub-rollup-bar::after { right: -1px; }
+    .sub-rollup-bar.is-open-end::after { display: none; }
+    .sub-rollup-bar.is-collapsed {
+      top: 10px;
+      height: 16px;
+      border-radius: 8px;
+      background: var(--rc-soft);
+      border: 1px solid var(--rc-border);
+      backdrop-filter: blur(6px) saturate(1.18);
+      -webkit-backdrop-filter: blur(6px) saturate(1.18);
+      overflow: clip;
+      display: flex;
+      align-items: center;
+    }
+    .sub-rollup-bar.is-collapsed::before,
+    .sub-rollup-bar.is-collapsed::after {
+      opacity: 0;
+      transform: translateY(-50%) scale(0.35);
+    }
+    .sub-rollup-bar .rollup-label { font-size: 10px; padding: 0 7px; }
     .tree-arrow svg { width: 12px; height: 12px; transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
 
     /* 清单表格抽屉式展开/收启动效 */
@@ -4937,6 +5088,23 @@
 
       const todayOffsetPx = ((now - winStart.getTime()) / DAY_MS) * dayW;
 
+      const winStartMs = winStart.getTime();
+      const winEndMs = winEnd.getTime();
+      const buildDensityHtml = (items, barStartMs, barEndMs, fallbackColor, multiByGame) => {
+        const spanMs = Math.max(1, barEndMs - barStartMs);
+        return items.map((ev) => {
+          const rawS = parseDate(ev.startTime)?.getTime() ?? barStartMs;
+          const rawE = parseDate(ev.endTime)?.getTime() ?? barEndMs;
+          const s = Math.max(barStartMs, rawS);
+          const e = Math.min(barEndMs, rawE);
+          if (e <= s) return '';
+          const lp = ((s - barStartMs) / spanMs) * 100;
+          const wp = ((e - barStartMs) / spanMs) * 100 - lp;
+          const segColor = multiByGame ? (getGameInfo(ev.gameId).color || fallbackColor) : fallbackColor;
+          return `<span class="rollup-seg" style="left:${lp.toFixed(2)}%;width:${wp.toFixed(2)}%;background:${hexToRgba(segColor, 0.14)}"></span>`;
+        }).join('');
+      };
+
       const leftRowsHtml = rows.length === 0
         ? `<div class="empty-state" style="padding:36px 12px;">无匹配活动</div>`
         : rows.map((r, idx) => {
@@ -4944,7 +5112,15 @@
               const isCol = app.collapsed.has(r.group.key);
               const gVer = r.group.gameId ? getVersionLabel(r.group.gameId) : '';
               const gUrg = r.group.items.filter((e) => getStatus(e, now) === 'ending_soon' && !app.eventStates[e.id]?.claimed).length;
-              return `<div class="left-row is-group" data-idx="${idx}" data-group="${escapeHtml(r.group.key)}">
+              const gx1 = r.gMin < Infinity ? Math.max(0, ((r.gMin - winStartMs) / DAY_MS) * dayW) : 0;
+              const gx2 = r.gMax > r.gMin ? Math.min(canvasW, ((r.gMax - winStartMs) / DAY_MS) * dayW) : 0;
+              const gBleed = gx2 > gx1
+                ? `<span class="row-left-bleed is-group-bleed" data-bleed-x1="${gx1.toFixed(1)}" data-bleed-x2="${gx2.toFixed(1)}" style="--bleed-c:${hexToRgba(r.group.color, 0.30)};--bleed-c2:${hexToRgba(r.group.color, 0.12)};"></span>`
+                : '';
+              const gHasOpenEnd = r.group.items.some((e) => !e.endTime);
+              const gRangeText = r.gMin < Infinity ? `${fmtMD(new Date(r.gMin).toISOString())}–${gHasOpenEnd ? '∞' : fmtMD(new Date(r.gMax).toISOString())}` : '';
+              return `<div class="left-row is-group ${isCol ? 'is-collapsed' : ''}" data-idx="${idx}" data-group="${escapeHtml(r.group.key)}">
+                ${gBleed}
                 <div class="cell cell-name">
                   <button type="button" class="tree-arrow ${isCol ? 'is-collapsed' : ''}" data-toggle-group="${escapeHtml(r.group.key)}" aria-label="展开或收起">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg>
@@ -4956,7 +5132,7 @@
                   ${gUrg > 0 ? `<span class="urgent-count-pill">${gUrg} 临期</span>` : ''}
                 </div>
                 <div class="cell"></div>
-                <div class="cell cell-mono">${r.gMin < Infinity ? `${fmtMD(new Date(r.gMin).toISOString())}–${fmtMD(new Date(r.gMax).toISOString())}` : ''}</div>
+                <div class="cell cell-mono">${gRangeText}</div>
                 <div class="cell"></div>
                 <div class="cell col-extra"></div>
                 <div class="cell col-extra"></div>
@@ -4965,7 +5141,13 @@
             if (r.type === 'subgroup') {
               const isCol = app.collapsed.has(r.subKey);
               const gColor = r.game.color || '#4c82ff';
-              return `<div class="left-row is-subgroup ${r.hidden ? 'is-row-hidden' : ''}" data-idx="${idx}" data-sub="${escapeHtml(r.subKey)}" data-parent-group="${escapeHtml(r.parentKey)}">
+              const sx1 = r.gMin < Infinity ? Math.max(0, ((r.gMin - winStartMs) / DAY_MS) * dayW) : 0;
+              const sx2 = r.gMax > r.gMin ? Math.min(canvasW, ((r.gMax - winStartMs) / DAY_MS) * dayW) : 0;
+              const sBleed = sx2 > sx1
+                ? `<span class="row-left-bleed is-sub-bleed" data-bleed-x1="${sx1.toFixed(1)}" data-bleed-x2="${sx2.toFixed(1)}" style="--bleed-c:${hexToRgba(gColor, 0.28)};--bleed-c2:${hexToRgba(gColor, 0.11)};"></span>`
+                : '';
+              return `<div class="left-row is-subgroup ${isCol ? 'is-collapsed' : ''} ${r.hidden ? 'is-row-hidden' : ''}" data-idx="${idx}" data-sub="${escapeHtml(r.subKey)}" data-parent-group="${escapeHtml(r.parentKey)}">
+                ${sBleed}
                 <div class="cell cell-name">
                   <span class="sub-indent"></span>
                   <button type="button" class="tree-arrow ${isCol ? 'is-collapsed' : ''}" data-toggle-sub="${escapeHtml(r.subKey)}" aria-label="展开或收起游戏">
@@ -4987,6 +5169,11 @@
             const es = app.eventStates[ev.id] || {};
             const sMs = parseDate(ev.startTime)?.getTime();
             const eMs = parseDate(ev.endTime)?.getTime();
+            const evX1 = Math.max(0, (((sMs ?? winStartMs) - winStartMs) / DAY_MS) * dayW);
+            const evX2 = Math.min(canvasW, (((eMs ?? winEndMs) - winStartMs) / DAY_MS) * dayW);
+            const evBarColor = getBarColorStyle(ev).color;
+            const bleedAlpha1 = es.claimed ? 0.16 : 0.30;
+            const bleedAlpha2 = es.claimed ? 0.06 : 0.12;
             const remMs = st === 'upcoming' && sMs ? sMs - now : eMs ? eMs - now : null;
             const remText = st === 'permanent' ? '常驻' : st === 'ended' ? '已结束' : remMs !== null ? (st === 'upcoming' ? `${fmtCompactDur(remMs)}后` : fmtCompactDur(remMs)) : '—';
             const isHero = app.heroOpen && app.heroEventId === ev.id;
@@ -5002,6 +5189,7 @@
             const showGameChip = isMultiGameView() && app.groupBy !== 'game' && !r.subKey;
             const indentHtml = r.subKey ? '<span class="child-indent-2"></span>' : (app.groupBy !== 'none' ? '<span class="child-indent"></span>' : '');
             return `<div class="left-row ${r.hidden ? 'is-row-hidden' : ''} ${es.claimed ? 'is-done' : ''} ${isHero ? 'is-hero-active' : ''} ${app.selectedId === ev.id ? 'is-selected' : ''}" data-idx="${idx}" data-id="${escapeHtml(ev.id)}" data-parent-group="${escapeHtml(r.parentKey || '')}" data-parent-sub="${escapeHtml(r.subKey || '')}">
+              <span class="row-left-bleed ${isLC ? 'is-lightcone' : ''}" data-bleed-x1="${evX1.toFixed(1)}" data-bleed-x2="${evX2.toFixed(1)}" style="--bleed-c:${hexToRgba(evBarColor, bleedAlpha1)};--bleed-c2:${hexToRgba(evBarColor, bleedAlpha2)};"></span>
               <div class="cell cell-name">
                 ${indentHtml}
                 <button type="button" class="row-check ${es.claimed ? 'is-checked' : ''}" data-check="${escapeHtml(ev.id)}" title="${es.claimed ? '取消已领奖' : '标记已领奖'}">
@@ -5024,23 +5212,35 @@
         const myVisIdx = r.hidden ? -1 : visYIdx++;
         if (r.type === 'group') {
           let rollup = '';
+          const isCol = app.collapsed.has(r.group.key);
           if (r.gMin < Infinity && r.gMax > r.gMin) {
-            const x1 = Math.max(0, ((r.gMin - winStart.getTime()) / DAY_MS) * dayW);
-            const x2 = Math.min(canvasW, ((r.gMax - winStart.getTime()) / DAY_MS) * dayW);
+            const barStartMs = Math.max(winStartMs, r.gMin);
+            const barEndMs = Math.min(winEndMs, r.gMax);
+            const x1 = Math.max(0, ((barStartMs - winStartMs) / DAY_MS) * dayW);
+            const x2 = Math.min(canvasW, ((barEndMs - winStartMs) / DAY_MS) * dayW);
             if (x2 > x1) {
-              rollup = `<div class="rollup-bar" style="left:${x1}px;width:${Math.max(8, x2 - x1)}px;background:${r.group.color};color:${r.group.color}"></div>`;
+              const gCol = r.group.color || '#4c82ff';
+              const hasOpenEnd = r.group.items.some((e) => !e.endTime);
+              const densityHtml = buildDensityHtml(r.group.items, barStartMs, barEndMs, gCol, isMultiGameView() && app.groupBy !== 'game');
+              const rangeLabel = `${r.group.items.length} 项 · ${fmtMD(new Date(r.gMin).toISOString())}–${hasOpenEnd ? '长期' : fmtMD(new Date(r.gMax).toISOString())}`;
+              rollup = `<div class="rollup-bar ${isCol ? 'is-collapsed' : ''} ${hasOpenEnd ? 'is-open-end' : ''}" data-group-bar="${escapeHtml(r.group.key)}" style="left:${x1}px;width:${Math.max(10, x2 - x1)}px;--rc:${escapeHtml(gCol)};--rc-line:${hexToRgba(gCol, 0.44)};--rc-soft:${hexToRgba(gCol, 0.12)};--rc-border:${hexToRgba(gCol, 0.34)};"><span class="rollup-density">${densityHtml}</span><span class="rollup-label">${escapeHtml(rangeLabel)}</span></div>`;
             }
           }
           return `<div class="tl-row is-group" data-idx="${idx}" data-group="${escapeHtml(r.group.key)}">${rollup}</div>`;
         }
         if (r.type === 'subgroup') {
           let sRollup = '';
+          const isCol = app.collapsed.has(r.subKey);
           if (r.gMin < Infinity && r.gMax > r.gMin) {
-            const x1 = Math.max(0, ((r.gMin - winStart.getTime()) / DAY_MS) * dayW);
-            const x2 = Math.min(canvasW, ((r.gMax - winStart.getTime()) / DAY_MS) * dayW);
+            const barStartMs = Math.max(winStartMs, r.gMin);
+            const barEndMs = Math.min(winEndMs, r.gMax);
+            const x1 = Math.max(0, ((barStartMs - winStartMs) / DAY_MS) * dayW);
+            const x2 = Math.min(canvasW, ((barEndMs - winStartMs) / DAY_MS) * dayW);
             if (x2 > x1) {
               const gColor = r.game.color || '#4c82ff';
-              sRollup = `<div class="sub-rollup-bar" style="left:${x1}px;width:${Math.max(8, x2 - x1)}px;background:${escapeHtml(gColor)}"></div>`;
+              const hasOpenEnd = r.items.some((e) => !e.endTime);
+              const densityHtml = buildDensityHtml(r.items, barStartMs, barEndMs, gColor, false);
+              sRollup = `<div class="sub-rollup-bar ${isCol ? 'is-collapsed' : ''} ${hasOpenEnd ? 'is-open-end' : ''}" data-sub-bar="${escapeHtml(r.subKey)}" style="left:${x1}px;width:${Math.max(10, x2 - x1)}px;--rc:${escapeHtml(gColor)};--rc-line:${hexToRgba(gColor, 0.38)};--rc-soft:${hexToRgba(gColor, 0.12)};--rc-border:${hexToRgba(gColor, 0.30)};"><span class="rollup-density">${densityHtml}</span><span class="rollup-label">${r.items.length} 项</span></div>`;
             }
           }
           return `<div class="tl-row is-subgroup ${r.hidden ? 'is-row-hidden' : ''}" data-idx="${idx}" data-sub="${escapeHtml(r.subKey)}" data-parent-group="${escapeHtml(r.parentKey)}">${sRollup}</div>`;
@@ -5249,15 +5449,48 @@
       });
 
       // 单一纵向滚动源（彻底消除双栏异步回写导致的滑到底过早减速）
+      const bleedItems = [...leftBody.querySelectorAll('.row-left-bleed')].map((el) => ({
+        el,
+        x1: Number(el.dataset.bleedX1) || 0,
+        x2: Number(el.dataset.bleedX2) || 0,
+      }));
+      let lastBleedSl = -1;
+      let bleedRaf = 0;
+      const syncLeftBleed = (force = false) => {
+        if (app.layout !== 'split') return;
+        const sl = rightPane.scrollLeft;
+        if (!force && sl === lastBleedSl) return;
+        lastBleedSl = sl;
+        for (let i = 0; i < bleedItems.length; i++) {
+          const item = bleedItems[i];
+          if (item.x1 < sl && item.x2 > sl) {
+            const offLeft = sl - item.x1;
+            const bw = Math.min(210, offLeft);
+            const op = Math.min(1, 0.34 + (offLeft / 80) * 0.66);
+            item.el.style.width = `${bw.toFixed(1)}px`;
+            item.el.style.opacity = op.toFixed(2);
+          } else if (item.el.style.opacity !== '0') {
+            item.el.style.width = '0px';
+            item.el.style.opacity = '0';
+          }
+        }
+      };
       const syncBottomPad = () => {
         if (app.layout !== 'split') return;
         const hBar = Math.max(0, rightPane.offsetHeight - rightPane.clientHeight);
         leftBody.style.paddingBottom = `${24 + hBar}px`;
       };
       syncBottomPad();
+      syncLeftBleed(true);
       rightPane.addEventListener('scroll', () => {
         if (app.layout !== 'split') return;
         leftBody.scrollTop = rightPane.scrollTop;
+        if (rightPane.scrollLeft !== lastBleedSl && !bleedRaf) {
+          bleedRaf = requestAnimationFrame(() => {
+            bleedRaf = 0;
+            syncLeftBleed(false);
+          });
+        }
       }, { passive: true });
       leftBody.addEventListener('wheel', (e) => {
         if (app.layout !== 'split') return;
@@ -5299,9 +5532,14 @@
         if (app.collapsed.has(key)) app.collapsed.delete(key);
         else app.collapsed.add(key);
 
-        // 即时切换行高度动画与箭头旋转
+        // 即时切换行高度动画、箭头旋转与汇总条毛玻璃胶囊变形
+        const isNowCol = app.collapsed.has(key);
         const attrArrow = isSub ? `[data-toggle-sub="${CSS.escape(key)}"]` : `[data-toggle-group="${CSS.escape(key)}"]`;
-        container.querySelectorAll(attrArrow).forEach((btn) => btn.classList.toggle('is-collapsed', app.collapsed.has(key)));
+        container.querySelectorAll(attrArrow).forEach((btn) => btn.classList.toggle('is-collapsed', isNowCol));
+        const attrBar = isSub ? `[data-sub-bar="${CSS.escape(key)}"]` : `[data-group-bar="${CSS.escape(key)}"]`;
+        container.querySelectorAll(attrBar).forEach((bar) => bar.classList.toggle('is-collapsed', isNowCol));
+        const attrRow = isSub ? `.left-row.is-subgroup[data-sub="${CSS.escape(key)}"]` : `.left-row.is-group[data-group="${CSS.escape(key)}"]`;
+        container.querySelectorAll(attrRow).forEach((lr) => lr.classList.toggle('is-collapsed', isNowCol));
 
         container.querySelectorAll('.left-row, .tl-row').forEach((row) => {
           if (row.classList.contains('is-group')) return;

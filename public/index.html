@@ -1574,7 +1574,12 @@
       position: relative;
       background: var(--bg);
       overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      cursor: grab;
     }
+    .gantt-right.is-panning { cursor: grabbing; user-select: none; }
+    .gantt-right.is-panning .g-bar { pointer-events: none; }
+    .gantt-right::-webkit-scrollbar { width: 9px; height: 10px; }
 
     .gantt-canvas {
       position: relative;
@@ -3335,9 +3340,9 @@
           <span class="tb-sep"></span>
 
           <div class="seg" role="group" aria-label="时间刻度步长" id="zoom-seg">
-            <button type="button" data-zoom="day" title="逐日明细刻度">日</button>
-            <button type="button" data-zoom="week" class="is-active" title="完整版本紧凑刻度">全览</button>
-            <button type="button" data-zoom="month" title="跨月宏观刻度">月</button>
+            <button type="button" data-zoom="day" title="逐日明细刻度（可拖拽或 Shift+滚轮左右浏览）">日</button>
+            <button type="button" data-zoom="week" class="is-active" title="默认刻度（前2个月~后3个月，可拖拽或 Shift+滚轮左右浏览）">全览</button>
+            <button type="button" data-zoom="month" title="跨月宏观刻度（前2个月~后3个月）">月</button>
           </div>
 
           <button type="button" class="btn" id="btn-today">今天</button>
@@ -3835,7 +3840,7 @@
     };
 
     const HERO_CAT_PRIORITY = { banner: 1, event: 2, version: 3, login: 4, endgame: 5, bp: 6, community: 7, other: 8 };
-    const ZOOM_PX = { day: 44, week: 21, month: 14 };
+    const ZOOM_PX = { day: 44, week: 22, month: 11 };
     const DAY_MS = 86400000;
     const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
@@ -4829,21 +4834,12 @@
       const today = startOfDay(new Date(now));
       const groups = buildGroups(list);
 
-      let minMs = addDays(today, -6).getTime();
-      let maxMs = addDays(today, 34).getTime();
-      for (const ev of list) {
-        const s = parseDate(ev.startTime)?.getTime();
-        const e = parseDate(ev.endTime)?.getTime();
-        if (s && s < minMs && today.getTime() - s <= 9 * DAY_MS) minMs = s;
-        if (e && e > maxMs && e - today.getTime() <= 40 * DAY_MS) maxMs = e;
-      }
-      const winStart = addDays(startOfDay(new Date(minMs)), 0);
-      const winEnd = addDays(startOfDay(new Date(maxMs)), 2);
-      const totalDays = Math.max(21, Math.round((winEnd - winStart) / DAY_MS));
+      // 扩展时间轴至当前时间前 2 个月 ~ 后 3 个月，支持横向滚动与拖动浏览
+      const winStart = startOfDay(new Date(today.getFullYear(), today.getMonth() - 2, today.getDate()));
+      const winEnd = startOfDay(new Date(today.getFullYear(), today.getMonth() + 3, today.getDate()));
+      const totalDays = Math.max(30, Math.round((winEnd - winStart) / DAY_MS));
       const availW = Math.max(640, (container.clientWidth || window.innerWidth - 56) - (app.layout === 'gantt' ? 0 : app.leftWidth) - 8);
-      const dayW = app.zoom === 'week'
-        ? Math.max(17, Math.min(26, availW / totalDays))
-        : (ZOOM_PX[app.zoom] || 21);
+      const dayW = ZOOM_PX[app.zoom] || 22;
       const canvasW = Math.max(availW, totalDays * dayW);
 
       const useGameSubgroups = isMultiGameView() && (app.groupBy === 'category' || app.groupBy === 'status');
@@ -5089,13 +5085,13 @@
         }
       }
 
-      const dayStepLabel = app.zoom === 'month' ? 2 : 1;
+      const dayStepLabel = app.zoom === 'month' ? 3 : 1;
       const daysHtml = Array.from({ length: totalDays }, (_, i) => {
         const d = addDays(winStart, i);
         const isW = d.getDay() === 0 || d.getDay() === 6;
         const isT = d.getTime() === today.getTime();
         const isMS = d.getDate() === 1;
-        const showNum = dayStepLabel === 1 || d.getDate() % 2 === 1 || isT || isMS;
+        const showNum = dayStepLabel === 1 || d.getDate() % dayStepLabel === 1 || isT || isMS;
         return `<div class="tl-day ${isW ? 'is-weekend' : ''} ${isT ? 'is-today' : ''} ${isMS ? 'is-month-sep' : ''}" style="width:${dayW}px">
           ${showNum ? `<span>${d.getDate()}</span>` : ''}
           ${app.zoom === 'day' ? `<span style="font-size:9px;opacity:0.7">${WEEKDAYS[d.getDay()]}</span>` : ''}
@@ -5148,13 +5144,54 @@
       const leftBody = document.getElementById('left-body');
       const rightPane = document.getElementById('gantt-right');
 
-      if (typeof prevScrollLeft === 'number') {
+      if (typeof prevScrollLeft === 'number' && renderGantt._lastZoom === app.zoom) {
         rightPane.scrollLeft = prevScrollLeft;
         rightPane.scrollTop = prevScrollTop || 0;
         leftBody.scrollTop = prevScrollTop || 0;
       } else {
-        rightPane.scrollLeft = 0;
+        // 默认把「今天」定位在可视区左侧约 24% 处，避免落在 2 个月前空白区
+        const viewW = rightPane.clientWidth || availW;
+        rightPane.scrollLeft = Math.max(0, todayOffsetPx - viewW * 0.24);
+        rightPane.scrollTop = typeof prevScrollTop === 'number' ? prevScrollTop : 0;
+        leftBody.scrollTop = rightPane.scrollTop;
       }
+      renderGantt._lastZoom = app.zoom;
+
+      // 支持 Shift + 滚轮横向滚动时间轴
+      rightPane.addEventListener('wheel', (e) => {
+        if (!e.shiftKey || e.ctrlKey || e.metaKey) return;
+        const dy = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * rightPane.clientHeight : e.deltaY;
+        if (dy !== 0) {
+          e.preventDefault();
+          rightPane.scrollLeft += dy;
+        }
+      }, { passive: false });
+
+      // 支持按住空白区域左右拖拽平移时间轴（不影响点击活动条）
+      rightPane.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        if (e.target.closest('.g-bar, a, button, input, .milestone-diamond')) return;
+        const startX = e.clientX;
+        const startScrollL = rightPane.scrollLeft;
+        let moved = false;
+        const onMove = (ev) => {
+          const dx = ev.clientX - startX;
+          if (!moved && Math.abs(dx) > 3) {
+            moved = true;
+            rightPane.classList.add('is-panning');
+          }
+          if (moved) {
+            rightPane.scrollLeft = startScrollL - dx;
+          }
+        };
+        const onUp = () => {
+          rightPane.classList.remove('is-panning');
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
 
       // 单一纵向滚动源（彻底消除双栏异步回写导致的滑到底过早减速）
       const syncBottomPad = () => {

@@ -1,7 +1,7 @@
 {
   "name": "game-event-calendar",
   "productName": "GameEventCalendar",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "多游戏实时活动日历桌面版（崩坏：星穹铁道 / 原神 / 绝区零 / 终末地 / 明日方舟 / 白银之城）",
   "type": "module",
   "main": "electron/main.mjs",

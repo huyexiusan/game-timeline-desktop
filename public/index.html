@@ -1919,6 +1919,9 @@
       border-radius: 2px;
       min-width: 0;
     }
+    .g-bar-sticky-group.has-reward > .g-bar-text {
+      flex: 0 0 auto;
+    }
     .g-bar-reward {
       position: relative;
       z-index: 3;
@@ -1934,7 +1937,7 @@
       font-size: 10.5px;
       font-weight: 500;
       line-height: 16px;
-      max-width: min(240px, 45%);
+      max-width: 320px;
       overflow: hidden;
       white-space: nowrap;
       font-family: var(--font);
@@ -4176,7 +4179,7 @@
           .replace(/^停服更新及修复补偿合计/, '')
           .replace(/^限定角色\/奖励\s*/, '送 ')
           .replace(/、/g, ' · ');
-        if (txt.length > 26) txt = txt.slice(0, 25) + '…';
+        if (txt.length > 40) txt = txt.slice(0, 39) + '…';
         return { text: txt, isReward: true };
       }
       const sub = String(ev.subtitle || '').trim();
@@ -5305,7 +5308,7 @@
                style="left:${x1}px;width:${w}px;background:${c.track};color:${c.text};border-color:${c.color}44;">
             <span class="${isMultiGameView() ? 'g-bar-game-stripe' : 'g-bar-stripe'}" style="background:${isMultiGameView() ? escapeHtml(evGame.color || c.color) : c.color}"></span>
             ${elapsedPx > 0.5 ? `<span class="g-bar-progress" style="width:${elapsedPx.toFixed(1)}px;background:${c.fill}"></span>` : ''}
-            ${outerTitle ? '' : `<span class="g-bar-sticky-group"><span class="g-bar-text" style="background:transparent;">${escapeHtml(displayTitle)}</span>${innerRewardHtml}</span>`}
+            ${outerTitle ? '' : `<span class="g-bar-sticky-group ${innerReward ? 'has-reward' : ''}"><span class="g-bar-text" style="background:transparent;">${escapeHtml(displayTitle)}</span>${innerRewardHtml}</span>`}
           </div>
           ${diamond}
           ${outerRewardHtml}

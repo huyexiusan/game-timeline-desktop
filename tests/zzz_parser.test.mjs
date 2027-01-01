@@ -411,6 +411,28 @@ describe('绝区零公告抓取器', () => {
     assert.equal(res.listData.retcode, 0);
     assert.equal(res.contentData.retcode, 0);
   });
+
+  it('fetchZzzAnnouncements 国服主域名失败时自动切换官方备用域名', async () => {
+    const calledHosts = [];
+    const fakeFetch = async (url) => {
+      const host = new URL(url).host;
+      calledHosts.push(host);
+      if (host === 'announcement-api.mihoyo.com') {
+        throw new Error('fetch failed');
+      }
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { retcode: 0, message: 'OK', data: { list: [], pic_list: [] } };
+        },
+      };
+    };
+    const res = await fetchZzzAnnouncements('cn', { fetchImpl: fakeFetch, timeoutMs: 3000 });
+    assert.ok(calledHosts.includes('announcement-api.mihoyo.com'));
+    assert.match(res.sourceUrl, /api-takumi\.mihoyo\.com/);
+    assert.equal(res.listData.retcode, 0);
+  });
 });
 
 describe('绝区零辅助函数', () => {

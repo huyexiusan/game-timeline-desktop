@@ -343,6 +343,28 @@ describe('多游戏注册表', () => {
     assert.equal(res.listData.retcode, 0);
     assert.equal(res.contentData.retcode, 0);
   });
+
+  it('fetchHsrAnnouncements 主域名失败时自动切换官方备用镜像', async () => {
+    const calledHosts = [];
+    const fakeFetch = async (url) => {
+      const host = new URL(url).host;
+      calledHosts.push(host);
+      if (host === 'hkrpg-api.mihoyo.com') {
+        throw new Error('fetch failed');
+      }
+      return {
+        ok: true,
+        status: 200,
+        async json() {
+          return { retcode: 0, message: 'OK', data: { list: [], pic_list: [] } };
+        },
+      };
+    };
+    const res = await fetchHsrAnnouncements('cn', { fetchImpl: fakeFetch, timeoutMs: 3000 });
+    assert.ok(calledHosts.includes('hkrpg-api.mihoyo.com'));
+    assert.match(res.sourceUrl, /hkrpg-api-static\.mihoyo\.com/);
+    assert.equal(res.listData.retcode, 0);
+  });
 });
 
 describe('HTML 解码与时间解析', () => {

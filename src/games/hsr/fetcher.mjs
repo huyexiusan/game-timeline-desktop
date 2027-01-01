@@ -6,6 +6,10 @@
 export const HSR_ENDPOINTS = Object.freeze({
   cn: Object.freeze({
     baseUrl: 'https://hkrpg-api.mihoyo.com/common/hkrpg_cn/announcement/api',
+    fallbackBaseUrls: Object.freeze([
+      'https://hkrpg-api-static.mihoyo.com/common/hkrpg_cn/announcement/api',
+      'https://hkrpg-ann-api.mihoyo.com/common/hkrpg_cn/announcement/api',
+    ]),
     params: Object.freeze({
       game: 'hkrpg',
       game_biz: 'hkrpg_cn',
@@ -20,6 +24,9 @@ export const HSR_ENDPOINTS = Object.freeze({
   }),
   global: Object.freeze({
     baseUrl: 'https://sg-hkrpg-api.hoyoverse.com/common/hkrpg_global/announcement/api',
+    fallbackBaseUrls: Object.freeze([
+      'https://sg-hkrpg-api-static.hoyoverse.com/common/hkrpg_global/announcement/api',
+    ]),
     params: Object.freeze({
       game: 'hkrpg',
       game_biz: 'hkrpg_global',
@@ -87,17 +94,31 @@ async function fetchJsonWithTimeout(url, { timeoutMs, fetchImpl, label }) {
  * @returns {Promise<{ listData: object, contentData: object, fetchedAt: string, region: 'cn'|'global', sourceUrl: string }>}
  */
 export async function fetchHsrAnnouncements(region = 'cn', { timeoutMs = 12000, fetchImpl = fetch } = {}) {
-  const urls = buildHsrAnnouncementUrls(region);
-  const [listData, contentData] = await Promise.all([
-    fetchJsonWithTimeout(urls.listUrl, { timeoutMs, fetchImpl, label: `getAnnList(${urls.region})` }),
-    fetchJsonWithTimeout(urls.contentUrl, { timeoutMs, fetchImpl, label: `getAnnContent(${urls.region})` }),
-  ]);
+  const key = region === 'global' ? 'global' : 'cn';
+  const cfg = HSR_ENDPOINTS[key];
+  const qs = new URLSearchParams(cfg.params).toString();
+  const baseCandidates = [cfg.baseUrl, ...(cfg.fallbackBaseUrls || [])];
+  const perHostTimeout = baseCandidates.length > 1 ? Math.min(timeoutMs, 10000) : timeoutMs;
 
-  return {
-    listData,
-    contentData,
-    fetchedAt: new Date().toISOString(),
-    region: urls.region,
-    sourceUrl: urls.sourceUrl,
-  };
+  let lastErr;
+  for (const baseUrl of baseCandidates) {
+    const listUrl = `${baseUrl}/getAnnList?${qs}`;
+    const contentUrl = `${baseUrl}/getAnnContent?${qs}`;
+    try {
+      const [listData, contentData] = await Promise.all([
+        fetchJsonWithTimeout(listUrl, { timeoutMs: perHostTimeout, fetchImpl, label: `getAnnList(${key})` }),
+        fetchJsonWithTimeout(contentUrl, { timeoutMs: perHostTimeout, fetchImpl, label: `getAnnContent(${key})` }),
+      ]);
+      return {
+        listData,
+        contentData,
+        fetchedAt: new Date().toISOString(),
+        region: key,
+        sourceUrl: listUrl,
+      };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }

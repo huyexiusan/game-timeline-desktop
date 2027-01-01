@@ -4763,7 +4763,9 @@
         render();
         refreshReminders(true);
         if (force) {
-          if (app.meta.stale && app.meta.errors?.length) {
+          if (app.meta.errors?.length) {
+            showToast(IS_STATIC_MODE ? '已读取最新云端快照（部分游戏沿用缓存）' : '部分游戏实时拉取失败，已保留离线缓存');
+          } else if (app.meta.stale) {
             showToast('实时拉取失败，已保留离线缓存');
           } else {
             showToast(`已刷新 ${app.region === 'cn' ? '国服' : '国际服'} · ${app.events.length} 项活动`);
@@ -4789,7 +4791,8 @@
       banner.classList.toggle('is-show', show);
       if (show) {
         const msg = app.meta.errors?.join('；') || '当前显示离线缓存数据';
-        txt.textContent = app.meta.lastUpdated ? `${msg}（上次更新：${fmtFull(app.meta.lastUpdated)}）` : msg;
+        const base = app.meta.lastUpdated ? `${msg}（上次更新：${fmtFull(app.meta.lastUpdated)}）` : msg;
+        txt.textContent = IS_STATIC_MODE ? `${base} · 云端快照每 30 分钟自动更新` : base;
       }
     }
 

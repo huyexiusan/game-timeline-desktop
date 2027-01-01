@@ -6,6 +6,9 @@
 export const ZZZ_ENDPOINTS = Object.freeze({
   cn: Object.freeze({
     baseUrl: 'https://announcement-api.mihoyo.com/common/nap_cn/announcement/api',
+    fallbackBaseUrls: Object.freeze([
+      'https://api-takumi.mihoyo.com/common/nap_cn/announcement/api',
+    ]),
     params: Object.freeze({
       game: 'nap',
       game_biz: 'nap_cn',
@@ -88,17 +91,31 @@ async function fetchJsonWithTimeout(url, { timeoutMs, fetchImpl, label }) {
  * @returns {Promise<{ listData: object, contentData: object, fetchedAt: string, region: 'cn'|'global', sourceUrl: string }>}
  */
 export async function fetchZzzAnnouncements(region = 'cn', { timeoutMs = 12000, fetchImpl = fetch } = {}) {
-  const urls = buildZzzAnnouncementUrls(region);
-  const [listData, contentData] = await Promise.all([
-    fetchJsonWithTimeout(urls.listUrl, { timeoutMs, fetchImpl, label: `getAnnList(${urls.region})` }),
-    fetchJsonWithTimeout(urls.contentUrl, { timeoutMs, fetchImpl, label: `getAnnContent(${urls.region})` }),
-  ]);
+  const key = region === 'global' ? 'global' : 'cn';
+  const cfg = ZZZ_ENDPOINTS[key];
+  const qs = new URLSearchParams(cfg.params).toString();
+  const baseCandidates = [cfg.baseUrl, ...(cfg.fallbackBaseUrls || [])];
+  const perHostTimeout = baseCandidates.length > 1 ? Math.min(timeoutMs, 10000) : timeoutMs;
 
-  return {
-    listData,
-    contentData,
-    fetchedAt: new Date().toISOString(),
-    region: urls.region,
-    sourceUrl: urls.sourceUrl,
-  };
+  let lastErr;
+  for (const baseUrl of baseCandidates) {
+    const listUrl = `${baseUrl}/getAnnList?${qs}`;
+    const contentUrl = `${baseUrl}/getAnnContent?${qs}`;
+    try {
+      const [listData, contentData] = await Promise.all([
+        fetchJsonWithTimeout(listUrl, { timeoutMs: perHostTimeout, fetchImpl, label: `getAnnList(${key})` }),
+        fetchJsonWithTimeout(contentUrl, { timeoutMs: perHostTimeout, fetchImpl, label: `getAnnContent(${key})` }),
+      ]);
+      return {
+        listData,
+        contentData,
+        fetchedAt: new Date().toISOString(),
+        region: key,
+        sourceUrl: listUrl,
+      };
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr;
 }

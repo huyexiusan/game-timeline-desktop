@@ -410,7 +410,13 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 9px;
     }
-    @media (max-width: 520px) { .ob-games-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) {
+      .ob-games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+      .ob-game-card { padding: 8px 9px; gap: 7px; }
+      .ob-chk-box { width: 16px; height: 16px; }
+      .ob-game-title { font-size: 12px; }
+      .ob-game-tags { font-size: 9.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
     .ob-game-card {
       position: relative;
       display: flex;
@@ -3167,6 +3173,7 @@
       .codes-popover,
       .reminder-popover,
       .filter-popover,
+      .legend-popover,
       .glass-popover,
       .cal-popover {
         position: fixed !important;
@@ -3427,6 +3434,7 @@
       .codes-popover,
       .reminder-popover,
       .filter-popover,
+      .legend-popover,
       .glass-popover,
       .cal-popover {
         position: fixed !important;
@@ -3574,6 +3582,7 @@
       .codes-popover,
       .reminder-popover,
       .filter-popover,
+      .legend-popover,
       .glass-popover,
       .cal-popover {
         position: fixed !important;
@@ -3603,6 +3612,150 @@
       }
       .toast-stack { display: none !important; }
     }
+
+    /* ================= 新手图例、外观快捷行与 4 步聚光灯导览 ================= */
+    .legend-wrap { position: relative; }
+    .legend-popover {
+      position: absolute;
+      right: 0;
+      top: 34px;
+      width: 248px;
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      box-shadow: var(--shadow);
+      z-index: 800;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+    .legend-popover.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+    :root[data-glass="on"][data-theme="dark"] .legend-popover {
+      background: rgba(18, 21, 30, 0.94);
+      backdrop-filter: blur(22px) saturate(1.22);
+      -webkit-backdrop-filter: blur(22px) saturate(1.22);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    :root[data-glass="on"][data-theme="light"] .legend-popover {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(22px) saturate(1.2);
+      -webkit-backdrop-filter: blur(22px) saturate(1.2);
+    }
+    .legend-title { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .legend-list { display: flex; flex-direction: column; gap: 7px; }
+    .legend-row { display: flex; align-items: center; gap: 9px; font-size: 11.5px; color: var(--text-2); }
+    .lg-swatch { width: 26px; height: 12px; border-radius: 3px; flex: 0 0 26px; position: relative; overflow: hidden; }
+    .lg-swatch.is-elapsed { background: rgba(124, 108, 240, 0.72); border: 1px solid rgba(124, 108, 240, 0.8); }
+    .lg-swatch.is-remain { background: rgba(124, 108, 240, 0.22); border: 1px solid rgba(124, 108, 240, 0.45); }
+    .lg-swatch.is-today { display: flex; align-items: center; justify-content: center; }
+    .lg-swatch.is-today::before { content: ""; width: 2px; height: 12px; background: var(--blue); border-radius: 1px; }
+    .lg-swatch.is-urgent { background: rgba(248, 113, 113, 0.18); border: 1.5px solid var(--red-solid); }
+    .lg-swatch.is-bleed { background: linear-gradient(to left, rgba(230, 155, 39, 0.55), transparent); filter: blur(1px); }
+    .lg-swatch.is-done { display: flex; align-items: center; justify-content: center; background: var(--green-bg); color: var(--green); font-size: 10px; font-weight: 700; }
+    .legend-tip { margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--border-light); font-size: 11px; color: var(--text-3); line-height: 1.45; }
+
+    .gp-quick-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .gp-quick-btn {
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11.5px;
+    }
+
+    .ob-view-wrap {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-light);
+    }
+    .ob-view-head { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 7px; }
+    .ob-view-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .ob-view-card {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .ob-view-card:hover { border-color: rgba(76, 130, 255, 0.5); }
+    .ob-view-card.is-active {
+      border-color: var(--blue);
+      background: rgba(76, 130, 255, 0.12);
+    }
+    .ob-view-name { font-size: 12.5px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .ob-view-tag { font-size: 10px; font-weight: 500; padding: 0 5px; border-radius: 4px; background: var(--blue-bg); color: var(--blue); line-height: 16px; }
+    .ob-view-desc { font-size: 11px; color: var(--text-3); margin-top: 3px; line-height: 1.35; }
+
+    .tour-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 960;
+      display: none;
+      pointer-events: none;
+    }
+    .tour-layer.is-open { display: block; pointer-events: auto; }
+    .tour-backdrop-click { position: absolute; inset: 0; background: transparent; }
+    .tour-spot {
+      position: fixed;
+      border-radius: 10px;
+      border: 2px solid var(--blue);
+      box-shadow: 0 0 0 9999px rgba(8, 10, 15, 0.72), 0 0 24px rgba(76, 130, 255, 0.35);
+      pointer-events: none;
+      transition: top 0.26s cubic-bezier(0.22, 1, 0.36, 1), left 0.26s cubic-bezier(0.22, 1, 0.36, 1), width 0.26s cubic-bezier(0.22, 1, 0.36, 1), height 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tour-card {
+      position: fixed;
+      width: min(312px, calc(100vw - 24px));
+      padding: 13px 14px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(18, 21, 30, 0.96);
+      backdrop-filter: blur(22px) saturate(1.22);
+      -webkit-backdrop-filter: blur(22px) saturate(1.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+      color: var(--text);
+      transition: top 0.24s cubic-bezier(0.22, 1, 0.36, 1), left 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    :root[data-theme="light"] .tour-card {
+      background: rgba(255, 255, 255, 0.97);
+      border-color: var(--border);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+    }
+    .tour-step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--blue);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .tour-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 5px; }
+    .tour-body { font-size: 12px; color: var(--text-2); line-height: 1.5; }
+    .tour-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tour-dots { display: flex; gap: 5px; align-items: center; }
+    .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: all 0.2s ease; }
+    .tour-dot.is-active { width: 16px; border-radius: 999px; background: var(--blue); }
+    .tour-actions { display: flex; gap: 6px; }
   </style>
 </head>
 <body>
@@ -3664,11 +3817,16 @@
             <button type="button" data-region="global">国际服</button>
           </div>
 
-          <button type="button" class="btn is-on" id="btn-hero-toggle" title="展开或收起顶部活动大图">大图</button>
-
           <div class="glass-wrap">
-            <button type="button" class="btn is-on" id="btn-glass" title="调整背景插画与毛玻璃效果">背景</button>
+            <button type="button" class="btn is-on" id="btn-glass" title="调整顶部大图、主题与背景毛玻璃">外观</button>
             <div class="glass-popover" id="glass-popover" style="width:276px;">
+              <div class="gp-quick-row">
+                <button type="button" class="btn gp-quick-btn is-on" id="btn-hero-toggle" title="展开或收起顶部活动大图">收起大图</button>
+                <button type="button" class="btn gp-quick-btn" id="btn-theme" title="切换深色 / 浅色">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+                  <span id="lbl-theme-toggle">切为浅色</span>
+                </button>
+              </div>
               <label class="gp-row" style="cursor:pointer;">
                 <span>背景插画与毛玻璃</span>
                 <input type="checkbox" id="chk-glass" checked />
@@ -3738,10 +3896,6 @@
             </div>
           </div>
 
-          <button type="button" class="btn btn-icon" id="btn-theme" title="切换深色 / 浅色" style="color:var(--text);">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-          </button>
-
           <button type="button" class="btn" id="btn-refresh" title="强制刷新实时公告">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
             刷新<span class="refresh-cd" id="refresh-cd"></span>
@@ -3764,23 +3918,23 @@
         <div class="view-tabs">
           <button type="button" class="vtab is-active" data-view="gantt">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="4" width="12" height="4" rx="1"/><rect x="7" y="10" width="14" height="4" rx="1"/><rect x="4" y="16" width="9" height="4" rx="1"/></svg>
-            排期甘特
+            时间轴
           </button>
           <button type="button" class="vtab" data-view="calendar">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
-            月历视图
+            月历
           </button>
           <button type="button" class="vtab" data-view="list">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
-            清单表格
+            活动清单
           </button>
         </div>
 
         <div class="toolbar-tools" id="gantt-tools">
           <div class="seg" role="group" aria-label="布局模式" id="layout-seg">
-            <button type="button" data-layout="table" title="仅显示计划表">表</button>
-            <button type="button" data-layout="split" class="is-active" title="计划表 + 甘特图">表+图</button>
-            <button type="button" data-layout="gantt" title="仅显示甘特图">图</button>
+            <button type="button" data-layout="table" title="只看左侧活动文字表">纯表</button>
+            <button type="button" data-layout="split" class="is-active" title="左侧表格 + 右侧时间轴">双栏</button>
+            <button type="button" data-layout="gantt" title="只看右侧时间轴图">纯图</button>
           </div>
 
           <div class="dd-wrap" id="group-dd">
@@ -3811,13 +3965,28 @@
           <span class="tb-sep"></span>
 
           <div class="seg" role="group" aria-label="时间刻度步长" id="zoom-seg">
-            <button type="button" data-zoom="day" title="逐日明细刻度（可拖拽或 Shift+滚轮左右浏览）">日</button>
-            <button type="button" data-zoom="week" class="is-active" title="默认刻度（前2个月~后3个月，可拖拽或 Shift+滚轮左右浏览）">全览</button>
-            <button type="button" data-zoom="month" title="跨月宏观刻度（前2个月~后3个月）">月</button>
+            <button type="button" data-zoom="day" title="逐日放大刻度（可拖拽或 Shift+滚轮左右浏览）">放大</button>
+            <button type="button" data-zoom="week" class="is-active" title="默认适中刻度（前2个月~后3个月，可拖拽或 Shift+滚轮左右浏览）">适中</button>
+            <button type="button" data-zoom="month" title="跨月缩小刻度（一次看更多月份）">缩小</button>
           </div>
 
           <button type="button" class="btn" id="btn-today">今天</button>
-          <button type="button" class="btn is-on" id="btn-deps" title="悬停甘特条时高亮同日衔接线">衔接线</button>
+          <button type="button" class="btn is-on" id="btn-deps" title="显示同一时间无缝衔接的活动关联线">关联线</button>
+          <div class="legend-wrap">
+            <button type="button" class="btn" id="btn-legend" title="查看时间轴颜色与图标含义">图例</button>
+            <div class="legend-popover" id="legend-popover" role="dialog" aria-label="时间轴图例">
+              <div class="legend-title">一眼看懂时间轴</div>
+              <div class="legend-list">
+                <div class="legend-row"><span class="lg-swatch is-elapsed"></span><span>深色实心段 = 已经过去的时间</span></div>
+                <div class="legend-row"><span class="lg-swatch is-remain"></span><span>浅色半透段 = 剩余时间</span></div>
+                <div class="legend-row"><span class="lg-swatch is-today"></span><span>蓝色竖线 / 胶囊 = 今天</span></div>
+                <div class="legend-row"><span class="lg-swatch is-urgent"></span><span>红色描边 = 即将截止（快过期）</span></div>
+                <div class="legend-row"><span class="lg-swatch is-bleed"></span><span>左缘模糊色带 = 条左侧还有内容</span></div>
+                <div class="legend-row"><span class="lg-swatch is-done">✓</span><span>左侧勾选 = 已领奖 / 已完成</span></div>
+              </div>
+              <div class="legend-tip">按住空白处左右拖动，或 Shift + 滚轮可平移时间轴；点击任意活动条看详情、打勾领奖或直达官网。</div>
+            </div>
+          </div>
         </div>
 
         <div class="toolbar-tools">
@@ -3826,7 +3995,7 @@
             <input type="search" id="search-input" placeholder="搜索活动、角色、奖励…" style="border:0;" />
           </div>
 
-          <button type="button" class="btn is-on" id="btn-focus-only" title="仅显示版本、主要卡池、限时活动与 72h 临期项，过滤商店/社区/常驻噪音">精选</button>
+          <button type="button" class="btn is-on" id="btn-focus-only" title="仅显示版本、主要卡池、限时活动与 72h 临期项，过滤商店/社区/常驻噪音">只看重要</button>
 
           <div class="filter-wrap">
             <button type="button" class="btn" id="btn-filter">
@@ -3840,7 +4009,7 @@
               </div>
               <div class="fp-cats" id="fp-cats"></div>
               <div class="fp-toggles">
-                <label class="fp-toggle"><span>精选模式（隐藏低打扰项）</span><input type="checkbox" id="chk-focus-only" checked /></label>
+                <label class="fp-toggle"><span>只看重要（隐藏低打扰项）</span><input type="checkbox" id="chk-focus-only" checked /></label>
                 <label class="fp-toggle"><span>按游戏专属色着色</span><input type="checkbox" id="chk-color-by-game" /></label>
                 <label class="fp-toggle"><span>显示长期 / 常驻活动</span><input type="checkbox" id="chk-longterm" /></label>
                 <label class="fp-toggle"><span>显示已结束活动</span><input type="checkbox" id="chk-ended" /></label>
@@ -4025,7 +4194,7 @@
         </svg>
         <div class="ob-head-text">
           <div class="ob-title" id="ob-title">欢迎使用游戏活动排期</div>
-          <div class="ob-sub">先选好你要关注的游戏与区服，避免不玩的游戏在右下角弹提醒</div>
+          <div class="ob-sub">先选好关注的游戏与区服，开始后会有 4 步简短界面指引</div>
         </div>
         <button type="button" class="dr-close" id="ob-close" aria-label="关闭" style="display:none;">×</button>
       </div>
@@ -4042,9 +4211,22 @@
           </div>
         </div>
         <div class="ob-games-grid" id="ob-games-grid"></div>
+        <div class="ob-view-wrap" id="ob-view-wrap">
+          <div class="ob-view-head">默认打开哪个界面？</div>
+          <div class="ob-view-grid">
+            <button type="button" class="ob-view-card is-active" data-ob-view="gantt">
+              <div class="ob-view-name">时间轴 <span class="ob-view-tag">默认</span></div>
+              <div class="ob-view-desc">横向看活动起止跨度，适合规划多期排期</div>
+            </button>
+            <button type="button" class="ob-view-card" data-ob-view="list">
+              <div class="ob-view-name">活动清单</div>
+              <div class="ob-view-desc">从上到下按最先过期排，最简单直观</div>
+            </button>
+          </div>
+        </div>
       </div>
       <div class="ob-foot">
-        <span class="ob-foot-hint">之后随时可在左侧栏「+」或偏好设置里修改</span>
+        <span class="ob-foot-hint">之后随时可在「+」或偏好设置里修改</span>
         <button type="button" class="btn btn-primary" id="ob-confirm" disabled>开始使用</button>
       </div>
     </div>
@@ -4080,8 +4262,8 @@
           <div class="guide-item">
             <div class="guide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="12" height="4" rx="1"/><rect x="7" y="10" width="14" height="4" rx="1"/><rect x="4" y="16" width="9" height="4" rx="1"/></svg></div>
             <div>
-              <div class="guide-title">三大视图与截止排序</div>
-              <div class="guide-desc">可在「排期甘特 / 月历视图 / 清单表格」间切换；多游戏默认按距结束由近到远排序并折叠为汇总条，单游戏默认按开始时间排列。</div>
+              <div class="guide-title">三大视图与图例</div>
+              <div class="guide-desc">可在「时间轴 / 月历 / 活动清单」间切换；觉得图表复杂可以直接点「活动清单」按最先过期查看，也可以点时间轴工具栏的「图例」查看颜色含义。</div>
             </div>
           </div>
           <div class="guide-item">
@@ -4110,7 +4292,7 @@
           </details>
           <details class="faq-item">
             <summary>为什么背景壁纸或国际服内容有时加载不出来？</summary>
-            <div class="faq-ans">6 款游戏的国服活动和米家国服兑换码均可国内直连。Wallhaven 榜单壁纸与国际服兑换码需要可用的系统代理（会自动读取 Windows 代理设置）；没有代理时，可在「背景」菜单切回「跟随立绘」或「版本图」，不影响排期功能。</div>
+            <div class="faq-ans">6 款游戏的国服活动和米家国服兑换码均可国内直连。Wallhaven 榜单壁纸与国际服兑换码需要可用的系统代理（会自动读取 Windows 代理设置）；没有代理时，可在「外观」菜单切回「跟随立绘」或「版本图」，不影响排期功能。</div>
           </details>
           <details class="faq-item">
             <summary>点窗口右上角关闭后，程序去哪了？</summary>
@@ -4126,9 +4308,34 @@
           </details>
         </div>
       </div>
-      <div class="modal-foot" style="justify-content:space-between;">
-        <button type="button" class="btn" id="help-reopen-ob">重新选择关注的游戏</button>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="help-reopen-ob">重新选择游戏</button>
+          <button type="button" class="btn" id="help-replay-tour">重播 4 步指引</button>
+        </div>
         <button type="button" class="btn btn-primary" id="help-ok">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 步聚光灯新手导览层 -->
+  <div class="tour-layer" id="tour-layer" aria-live="polite">
+    <div class="tour-backdrop-click" id="tour-backdrop-click"></div>
+    <div class="tour-spot" id="tour-spot"></div>
+    <div class="tour-card" id="tour-card" role="dialog" aria-modal="true" aria-labelledby="tour-title">
+      <div class="tour-step-meta">
+        <span id="tour-step-label">第 1 / 4 步</span>
+        <button type="button" class="dr-close" id="tour-skip-x" style="width:20px;height:20px;font-size:14px;" aria-label="跳过指引">×</button>
+      </div>
+      <div class="tour-title" id="tour-title"></div>
+      <div class="tour-body" id="tour-body"></div>
+      <div class="tour-foot">
+        <div class="tour-dots" id="tour-dots"></div>
+        <div class="tour-actions">
+          <button type="button" class="btn" id="tour-skip" style="height:26px;font-size:11.5px;padding:0 9px;">跳过</button>
+          <button type="button" class="btn" id="tour-prev" style="height:26px;font-size:11.5px;padding:0 9px;">上一步</button>
+          <button type="button" class="btn btn-primary" id="tour-next" style="height:26px;font-size:11.5px;padding:0 11px;">下一步</button>
+        </div>
       </div>
     </div>
   </div>
@@ -4652,7 +4859,7 @@
           if (el.isConnected) el.remove();
         }, 300);
       };
-      if (app.onboardingOpen) {
+      if (app.onboardingOpen || app.tourOpen) {
         timers.forEach((tid) => clearTimeout(tid));
         timers.clear();
         stack.innerHTML = '';
@@ -6409,6 +6616,7 @@
     groupDdTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.remove('is-open');
       document.getElementById('glass-popover').classList.remove('is-open');
       document.getElementById('reminder-popover').classList.remove('is-open');
       sortDd.classList.remove('is-open');
@@ -6419,6 +6627,7 @@
     sortDdTrigger.addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.remove('is-open');
       document.getElementById('glass-popover').classList.remove('is-open');
       document.getElementById('reminder-popover').classList.remove('is-open');
       groupDd.classList.remove('is-open');
@@ -6482,7 +6691,7 @@
       if (rp && typeof renderGantt._todayPx === 'number') rp.scrollTo({ left: Math.max(0, renderGantt._todayPx - rp.clientWidth * 0.24), behavior: 'smooth' });
     });
     document.getElementById('btn-deps').addEventListener('click', (e) => { app.showDeps = !app.showDeps; e.currentTarget.classList.toggle('is-on', app.showDeps); render(); });
-    document.getElementById('btn-hero-toggle').addEventListener('click', () => {
+      document.getElementById('btn-hero-toggle').addEventListener('click', () => {
       app.heroOpen = !app.heroOpen;
       localStorage.setItem('meego_dark_hero_open', app.heroOpen ? '1' : '0');
       renderHero();
@@ -6491,14 +6700,29 @@
       app.theme = app.theme === 'dark' ? 'light' : 'dark';
       document.documentElement.dataset.theme = app.theme;
       localStorage.setItem('meego_dark_theme', app.theme);
+      applyGlassState();
       renderFilterChips();
       renderHero();
       render();
     });
+    document.getElementById('btn-legend')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('glass-popover').classList.remove('is-open');
+      document.getElementById('codes-popover')?.classList.remove('is-open');
+      document.getElementById('reminder-popover').classList.remove('is-open');
+      groupDd.classList.remove('is-open');
+      sortDd.classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.toggle('is-open');
+    });
     document.getElementById('btn-add-game-hint').addEventListener('click', () => openSettingsModal(true));
     document.getElementById('btn-refresh').addEventListener('click', () => { loadData(true); loadCodes(true); });
     document.getElementById('search-input').addEventListener('input', (e) => { app.search = e.target.value; render(); });
-    document.getElementById('btn-filter').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('filter-popover').classList.toggle('is-open'); });
+    document.getElementById('btn-filter').addEventListener('click', (e) => {
+      e.stopPropagation();
+      document.getElementById('legend-popover')?.classList.remove('is-open');
+      document.getElementById('filter-popover').classList.toggle('is-open');
+    });
     document.getElementById('btn-focus-only').addEventListener('click', () => {
       app.focusOnly = !app.focusOnly;
       syncGroupingControls();
@@ -6547,6 +6771,8 @@
       document.querySelectorAll('[data-bg-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.bgMode === app.bgMode));
       const act = document.getElementById('bg-toplist-actions');
       if (act) act.style.display = app.bgMode === 'toplist' ? 'flex' : 'none';
+      const tl = document.getElementById('lbl-theme-toggle');
+      if (tl) tl.textContent = app.theme === 'dark' ? '切为浅色' : '切为深色';
     }
 
     let bgLoadToken = 0;
@@ -6687,6 +6913,7 @@
     document.getElementById('btn-glass').addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.remove('is-open');
       document.getElementById('codes-popover')?.classList.remove('is-open');
       document.getElementById('reminder-popover').classList.remove('is-open');
       groupDd.classList.remove('is-open');
@@ -6983,6 +7210,7 @@
     document.getElementById('btn-codes').addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.remove('is-open');
       document.getElementById('glass-popover').classList.remove('is-open');
       document.getElementById('reminder-popover').classList.remove('is-open');
       const pop = document.getElementById('codes-popover');
@@ -6998,6 +7226,7 @@
     document.getElementById('btn-bell').addEventListener('click', (e) => {
       e.stopPropagation();
       document.getElementById('filter-popover').classList.remove('is-open');
+      document.getElementById('legend-popover')?.classList.remove('is-open');
       document.getElementById('glass-popover').classList.remove('is-open');
       document.getElementById('codes-popover')?.classList.remove('is-open');
       document.getElementById('reminder-popover').classList.toggle('is-open');
@@ -7076,6 +7305,10 @@
       app.onboardingOpen = true;
       app.onboardingReopen = Boolean(reopen);
       app.onboardingRegion = app.region;
+      app.onboardingView = reopen ? app.view : (window.innerWidth <= 768 ? 'list' : 'gantt');
+      document.querySelectorAll('[data-ob-view]').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.obView === app.onboardingView);
+      });
       app.onboardingPicked = reopen
         ? new Set(app.games.filter((g) => !app.disabledGames.has(g.id)).map((g) => g.id))
         : new Set();
@@ -7111,6 +7344,143 @@
       closeHelpModal();
       openOnboardingModal(true);
     };
+    document.getElementById('help-replay-tour').onclick = () => {
+      closeHelpModal();
+      startTour(0);
+    };
+    document.querySelectorAll('[data-ob-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        app.onboardingView = btn.dataset.obView;
+        document.querySelectorAll('[data-ob-view]').forEach((b) => {
+          b.classList.toggle('is-active', b.dataset.obView === app.onboardingView);
+        });
+      });
+    });
+
+    /* ================= 4 步聚光灯新手导览 ================= */
+    const TOUR_STEPS = [
+      {
+        selector: '.rail',
+        title: '切换与管理游戏',
+        body: '点图标切换单个游戏，或点「全」汇总查看。点「+」可以随时隐藏或恢复不想看的游戏（提醒也会同步过滤）。',
+      },
+      {
+        selector: '.view-tabs',
+        title: '三种看法随时切换',
+        body: '「时间轴」横向看活动跨度，「活动清单」从上到下按最先过期排列最直观，「月历」按日期查开池与结束节点。',
+      },
+      {
+        selector: () => {
+          if (app.view === 'gantt') {
+            return document.querySelector('.tl-row:not(.is-row-hidden) .g-bar')
+              || document.querySelector('.tl-row:not(.is-row-hidden) .rollup-bar')
+              || document.getElementById('main-area');
+          }
+          if (app.view === 'list') return document.querySelector('.bt-table tbody tr') || document.getElementById('main-area');
+          return document.querySelector('.cal-grid') || document.getElementById('main-area');
+        },
+        title: '一眼看懂活动与奖励',
+        body: '点游戏行可展开各活动明细。时间轴里深色段代表已过去、浅色段代表剩余时间；点任意一条活动都能看奖励、打勾记已领奖或直达官网。',
+      },
+      {
+        selector: '.topbar-right',
+        title: '区服、兑换码与外观',
+        body: '这里切换国服 / 国际服、一键复制米家兑换码、查看提醒红点；点「外观」可随时开关顶部大图、切换深浅色与毛玻璃背景。',
+      },
+    ];
+    let tourIdx = 0;
+
+    function positionTourStep() {
+      if (!app.tourOpen) return;
+      const step = TOUR_STEPS[tourIdx];
+      const spot = document.getElementById('tour-spot');
+      const card = document.getElementById('tour-card');
+      if (!step || !spot || !card) return;
+      const raw = typeof step.selector === 'function' ? step.selector() : document.querySelector(step.selector);
+      const target = raw || document.body;
+      const rect = target.getBoundingClientRect();
+      const pad = 5;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const sx = Math.max(4, rect.left - pad);
+      const sy = Math.max(4, rect.top - pad);
+      const sw = Math.max(36, Math.min(vw - 8 - sx, rect.width + pad * 2));
+      const sh = Math.max(32, Math.min(vh - 8 - sy, rect.height + pad * 2));
+      spot.style.left = `${sx}px`;
+      spot.style.top = `${sy}px`;
+      spot.style.width = `${sw}px`;
+      spot.style.height = `${sh}px`;
+
+      const cw = card.offsetWidth || Math.min(312, vw - 24);
+      const ch = card.offsetHeight || 168;
+      let cx = sx + sw / 2 - cw / 2;
+      let cy = sy + sh + 14;
+      if (sw < vw * 0.25 && sx < 100 && sx + sw + cw + 24 < vw) {
+        // 左侧竖栏：气泡放右侧
+        cx = sx + sw + 14;
+        cy = Math.max(12, Math.min(vh - ch - 12, sy + 18));
+      } else if (cy + ch > vh - 12) {
+        // 下方空间不足时放上方，或居中偏下
+        cy = sy - ch - 14 >= 12 ? sy - ch - 14 : Math.max(12, vh - ch - 16);
+      }
+      cx = Math.max(12, Math.min(vw - cw - 12, cx));
+      cy = Math.max(12, Math.min(vh - ch - 12, cy));
+      card.style.left = `${cx}px`;
+      card.style.top = `${cy}px`;
+    }
+
+    function renderTourStep() {
+      const step = TOUR_STEPS[tourIdx];
+      if (!step) return endTour();
+      document.getElementById('tour-step-label').textContent = `第 ${tourIdx + 1} / ${TOUR_STEPS.length} 步`;
+      document.getElementById('tour-title').textContent = step.title;
+      document.getElementById('tour-body').textContent = step.body;
+      document.getElementById('tour-prev').style.display = tourIdx === 0 ? 'none' : 'inline-flex';
+      document.getElementById('tour-next').textContent = tourIdx === TOUR_STEPS.length - 1 ? '完成' : '下一步';
+      document.getElementById('tour-dots').innerHTML = TOUR_STEPS.map((_, i) => `<span class="tour-dot ${i === tourIdx ? 'is-active' : ''}"></span>`).join('');
+      const target = typeof step.selector === 'function' ? step.selector() : document.querySelector(step.selector);
+      if (target && typeof target.scrollIntoView === 'function') {
+        const r = target.getBoundingClientRect();
+        if (r.top < 0 || r.bottom > window.innerHeight) {
+          target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        }
+      }
+      requestAnimationFrame(positionTourStep);
+    }
+
+    function startTour(startIndex = 0) {
+      app.tourOpen = true;
+      tourIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, startIndex));
+      const stack = document.getElementById('toast-stack');
+      if (stack) stack.innerHTML = '';
+      document.getElementById('tour-layer').classList.add('is-open');
+      window.addEventListener('resize', positionTourStep);
+      window.addEventListener('scroll', positionTourStep, true);
+      renderTourStep();
+    }
+
+    function endTour() {
+      app.tourOpen = false;
+      document.getElementById('tour-layer').classList.remove('is-open');
+      window.removeEventListener('resize', positionTourStep);
+      window.removeEventListener('scroll', positionTourStep, true);
+      try { localStorage.setItem('meego_v2_tour_done', '1'); } catch {}
+      refreshReminders(false);
+    }
+
+    document.getElementById('tour-skip').onclick = endTour;
+    document.getElementById('tour-skip-x').onclick = endTour;
+    document.getElementById('tour-backdrop-click').onclick = () => {
+      if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+      else endTour();
+    };
+    document.getElementById('tour-prev').onclick = () => {
+      if (tourIdx > 0) { tourIdx--; renderTourStep(); }
+    };
+    document.getElementById('tour-next').onclick = () => {
+      if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+      else endTour();
+    };
     document.querySelectorAll('[data-help-tab]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const t = btn.dataset.helpTab;
@@ -7138,9 +7508,14 @@
     };
     document.getElementById('ob-confirm').onclick = async () => {
       if (app.onboardingPicked.size === 0) return showToast('请至少选择 1 款游戏');
+      const wasReopen = app.onboardingReopen;
       const nextDisabled = app.games.filter((g) => !app.onboardingPicked.has(g.id)).map((g) => g.id);
       const regionChanged = app.onboardingRegion !== app.region;
       app.region = app.onboardingRegion;
+      if (app.onboardingView === 'gantt' || app.onboardingView === 'list' || app.onboardingView === 'calendar') {
+        app.view = app.onboardingView;
+        try { localStorage.setItem('meego_dark_view', app.view); } catch {}
+      }
       document.querySelectorAll('[data-region]').forEach((b) => b.classList.toggle('is-active', b.dataset.region === app.region));
       app.disabledGames = new Set(nextDisabled);
       app.selectedGames.clear();
@@ -7172,7 +7547,13 @@
         render();
         refreshReminders(true);
       }
-      showToast(`已启用 ${app.onboardingPicked.size} 款游戏，随时可在左侧「+」调整`);
+      let tourDone = false;
+      try { tourDone = localStorage.getItem('meego_v2_tour_done') === '1'; } catch {}
+      if (!wasReopen && !tourDone) {
+        setTimeout(() => startTour(0), 260);
+      } else {
+        showToast(`已启用 ${app.onboardingPicked.size} 款游戏，随时可在左侧「+」调整`);
+      }
     };
 
     document.getElementById('btn-open-settings').onclick = () => openSettingsModal(false);
@@ -7235,6 +7616,8 @@
     document.addEventListener('click', (e) => {
       const pop = document.getElementById('filter-popover');
       if (pop.classList.contains('is-open') && !e.target.closest('.filter-wrap')) pop.classList.remove('is-open');
+      const lpop = document.getElementById('legend-popover');
+      if (lpop && lpop.classList.contains('is-open') && !e.target.closest('.legend-wrap')) lpop.classList.remove('is-open');
       const gpop = document.getElementById('glass-popover');
       if (gpop.classList.contains('is-open') && !e.target.closest('.glass-wrap')) gpop.classList.remove('is-open');
       if (groupDd.classList.contains('is-open') && !e.target.closest('#group-dd')) {
@@ -7261,8 +7644,10 @@
         closeManualModal();
         closeSettingsModal();
         closeHelpModal();
+        if (app.tourOpen) endTour();
         if (app.onboardingReopen) closeOnboardingModal();
         document.getElementById('filter-popover').classList.remove('is-open');
+        document.getElementById('legend-popover')?.classList.remove('is-open');
         document.getElementById('glass-popover').classList.remove('is-open');
         document.getElementById('codes-popover')?.classList.remove('is-open');
         groupDd.classList.remove('is-open');

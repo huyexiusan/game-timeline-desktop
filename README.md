@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Release" src="https://img.shields.io/badge/Release-v1.2.3-4c82ff?style=flat-square" /></a>
+  <a href="../../releases/latest"><img alt="Release" src="https://img.shields.io/badge/Release-v1.2.4-4c82ff?style=flat-square" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20x64-1f2937?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-34b89a?style=flat-square" />
   <img alt="Tests" src="https://img.shields.io/badge/Tests-84%20passed-10b981?style=flat-square" />
@@ -71,7 +71,7 @@
 
 ### 1. Windows 桌面便携版（推荐）
 
-前往 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.3-win-portable.exe`**（约 80 MB），双击即可运行，无需安装任何运行环境。
+前往 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.4-win-portable.exe`**（约 80 MB），双击即可运行，无需安装任何运行环境。
 
 - 首次打开若 Windows SmartScreen 弹出「已保护你的电脑」（未购买商业代码签名），点击「更多信息 → 仍要运行」即可。
 - 关闭窗口默认最小化到系统托盘，右键托盘图标可重新打开、立即刷新、设置开机自启或彻底退出。

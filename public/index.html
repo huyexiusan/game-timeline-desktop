@@ -1917,6 +1917,7 @@
       top: 0;
       bottom: 0;
       width: 3px;
+      z-index: 4;
       pointer-events: none;
     }
     .g-bar-progress {
@@ -1924,12 +1925,13 @@
       left: 0;
       top: 0;
       bottom: 0;
+      z-index: 2;
       pointer-events: none;
     }
     .g-bar-sticky-group {
       position: sticky;
       left: 10px;
-      z-index: 3;
+      z-index: 5;
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -1938,6 +1940,44 @@
       height: 100%;
       overflow: clip;
     }
+    .g-bar-mini-thumb {
+      display: inline-flex;
+      align-items: center;
+      flex: 0 0 auto;
+      height: 26px;
+      margin-left: 4px;
+      pointer-events: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .g-bar-mini-thumb img {
+      height: 100%;
+      width: auto;
+      display: block;
+      opacity: 0.46;
+      -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 90%, transparent 100%);
+      mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 90%, transparent 100%);
+    }
+    :root[data-theme="light"] .g-bar-mini-thumb img {
+      opacity: 0.39;
+    }
+    :root[data-bar-img="34"] {
+      --row-h: 42px;
+    }
+    :root[data-bar-img="34"] .g-bar {
+      top: 4px;
+      height: 34px;
+      border-radius: 5px;
+    }
+    :root[data-bar-img="34"] .row-left-bleed {
+      top: 4px;
+      bottom: 4px;
+    }
+    :root[data-bar-img="34"] .rollup-bar { top: 20px; }
+    :root[data-bar-img="34"] .rollup-bar.is-collapsed { top: 11px; }
+    :root[data-bar-img="34"] .sub-rollup-bar { top: 20px; }
+    :root[data-bar-img="34"] .sub-rollup-bar.is-collapsed { top: 13px; }
+    :root[data-bar-img="34"] .g-bar-mini-thumb { height: 34px; }
     .g-bar-text {
       flex: 0 1 auto;
       overflow: hidden;
@@ -3847,6 +3887,14 @@
                   <button type="button" class="gp-mode" data-bg-mode="version">版本图</button>
                 </div>
               </div>
+              <div class="gp-slider-wrap">
+                <div class="gp-slider-head"><span>时间轴条图</span></div>
+                <div class="gp-modes">
+                  <button type="button" class="gp-mode" data-bar-img="off">关闭</button>
+                  <button type="button" class="gp-mode" data-bar-img="26">标准 26px</button>
+                  <button type="button" class="gp-mode is-active" data-bar-img="34">加高 34px</button>
+                </div>
+              </div>
               <div class="gp-row" id="bg-toplist-actions" style="padding-top:4px;border-top:1px solid var(--border-light);">
                 <span id="bg-rank-label" style="font-size:11px;color:var(--text-3);font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">Wallhaven SFW</span>
                 <div style="display:flex;gap:5px;flex-shrink:0;">
@@ -4531,6 +4579,7 @@
     const savedBgBlur = Number(localStorage.getItem('meego_v2_bg_blur'));
     const isMobileViewport = window.innerWidth <= 768;
     const savedBgMode = localStorage.getItem('meego_v2_bg_mode') || (IS_STATIC_MODE ? 'follow' : 'toplist');
+    const savedBarImgMode = localStorage.getItem('meego_v2_bar_img') || '34';
     const savedWpIdx = Number(localStorage.getItem('meego_v2_wp_idx')) || 0;
 
     const app = {
@@ -4539,6 +4588,7 @@
       bgOpacity: Number.isFinite(savedBgOpacity) && localStorage.getItem('meego_v2_bg_opacity') !== null ? savedBgOpacity : 42,
       bgBlur: Number.isFinite(savedBgBlur) && localStorage.getItem('meego_v2_bg_blur') !== null ? savedBgBlur : 0,
       bgMode: ['toplist', 'follow', 'version'].includes(savedBgMode) ? savedBgMode : (IS_STATIC_MODE ? 'follow' : 'toplist'),
+      barImgMode: ['off', '26', '34'].includes(savedBarImgMode) ? savedBarImgMode : '34',
       wallpapers: [],
       wpIndex: savedWpIdx,
       codesData: null,
@@ -5792,12 +5842,24 @@
         const isUrgent = st === 'ending_soon' && !es.claimed;
         const rewardInfo = getBarRewardInfo(ev);
         const displayTitle = `${es.claimed ? '✓ ' : ''}${ev.title || ''}`;
-        let titleEstW = 0;
-        for (const ch of displayTitle) titleEstW += ch.charCodeAt(0) > 255 ? 12 : 6.8;
+        const rowH = app.barImgMode === '34' ? 42 : 36;
+        const estTextW = (s) => {
+          let tw = 0;
+          for (const ch of String(s || '')) tw += ch.charCodeAt(0) > 255 ? 12 : 6.8;
+          return tw;
+        };
+        const titleEstW = estTextW(displayTitle);
         // 标题优先三级降级：长条内显并随标题一起左吸边；中条奖励外挂条右；极短/窄条标题与奖励一并外挂条右
         const canOut = x2 + 80 < canvasW;
         const outerTitle = (w < 90 || (w < 130 && titleEstW > w - 18)) && canOut;
         const innerReward = !!rewardInfo && !outerTitle && w >= Math.max(340, titleEstW + 150);
+        const rewEstW = innerReward ? Math.min(320, estTextW(rewardInfo.text) + 36) : 0;
+        const minThumbW = app.barImgMode === '34' ? 150 : 115;
+        const thumbUrl = app.barImgMode !== 'off' && !outerTitle ? getBarThumbUrl(ev.bannerImage) : '';
+        const showBarThumb = Boolean(thumbUrl) && w >= titleEstW + rewEstW + 30 + minThumbW;
+        const barThumbHtml = showBarThumb
+          ? `<span class="g-bar-mini-thumb"><img src="${escapeHtml(thumbUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" /></span>`
+          : '';
         const giftSvg = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;vertical-align:-1px;"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7M7.5 8a2.5 2.5 0 1 1 4.5-1.5V8m0 0V6.5A2.5 2.5 0 1 1 16.5 8"/></svg>';
         const innerRewardHtml = innerReward
           ? `<span class="g-bar-reward ${rewardInfo.isReward ? '' : 'is-info'}" title="${escapeHtml(ev.rewards || rewardInfo.text)}">${rewardInfo.isReward ? giftSvg : ''}<span class="bar-rew-txt">${escapeHtml(rewardInfo.text)}</span></span>`
@@ -5819,7 +5881,7 @@
           : '';
 
         if (!r.hidden && myVisIdx >= 0) {
-          eventCoords.set(ev.id, { x1, x2, y: myVisIdx * 36 + 18, ev });
+          eventCoords.set(ev.id, { x1, x2, y: myVisIdx * rowH + rowH / 2, ev });
         }
 
         const diamond = isUrgent && eMs <= winEnd.getTime()
@@ -5834,7 +5896,7 @@
                style="left:${x1}px;width:${w}px;background:${c.track};color:${c.text};border-color:${c.color}44;">
             <span class="${isMultiGameView() ? 'g-bar-game-stripe' : 'g-bar-stripe'}" style="background:${isMultiGameView() ? escapeHtml(evGame.color || c.color) : c.color}"></span>
             ${elapsedPx > 0.5 ? `<span class="g-bar-progress" style="width:${elapsedPx.toFixed(1)}px;background:${c.fill}"></span>` : ''}
-            ${outerTitle ? '' : `<span class="g-bar-sticky-group ${innerReward ? 'has-reward' : ''}"><span class="g-bar-text" style="background:transparent;">${escapeHtml(displayTitle)}</span>${innerRewardHtml}</span>`}
+            ${outerTitle ? '' : `<span class="g-bar-sticky-group ${innerReward ? 'has-reward' : ''}"><span class="g-bar-text" style="background:transparent;">${escapeHtml(displayTitle)}</span>${innerRewardHtml}${barThumbHtml}</span>`}
           </div>
           ${diamond}
           ${outerRewardHtml}
@@ -5859,7 +5921,7 @@
             const exitX = a.x2;
             const entryX = b.x1;
             const railX = Math.max(exitX + 10, entryX - 10);
-            const midY = a.y < b.y ? b.y - 18 : b.y + 18;
+            const midY = a.y < b.y ? b.y - (app.barImgMode === '34' ? 21 : 18) : b.y + (app.barImgMode === '34' ? 21 : 18);
             depPaths += `<path class="dep-path" data-from="${escapeHtml(a.ev.id)}" data-to="${escapeHtml(b.ev.id)}"
               d="M ${exitX} ${a.y} L ${railX} ${a.y} L ${railX} ${midY} L ${entryX - 10} ${midY} L ${entryX - 10} ${b.y} L ${entryX - 2} ${b.y}"
               fill="none" stroke="rgba(148,163,184,0.34)" stroke-width="1.2" stroke-dasharray="3 3" />
@@ -5914,15 +5976,26 @@
               </div>
               <div class="tl-days">${daysHtml}<span class="today-flag" style="left:${todayOffsetPx}px">今天<b>${today.getDate()}</b></span></div>
             </div>
-            <div class="tl-body" style="min-height:${Math.max(visYIdx * 36, 120)}px">
+            <div class="tl-body" style="min-height:${Math.max(visYIdx * (app.barImgMode === '34' ? 42 : 36), 120)}px">
               <div class="tl-bg-grid">${bgColsHtml}</div>
               <div class="today-line" style="left:${todayOffsetPx}px"></div>
-              ${app.showDeps ? `<svg class="dep-svg" width="${canvasW}" height="${Math.max(visYIdx * 36, 120)}">${depPaths}</svg>` : ''}
+              ${app.showDeps ? `<svg class="dep-svg" width="${canvasW}" height="${Math.max(visYIdx * (app.barImgMode === '34' ? 42 : 36), 120)}">${depPaths}</svg>` : ''}
               ${rightRowsHtml}
             </div>
           </div>
         </div>
       </div>`;
+
+      // 自动剔除竖长图（如版本日历 1920x3220）与加载失败的活动小图，保持行内整洁
+      container.querySelectorAll('.g-bar-mini-thumb img').forEach((img) => {
+        const drop = () => img.closest('.g-bar-mini-thumb')?.remove();
+        const check = () => {
+          if (!img.naturalWidth || !img.naturalHeight || img.naturalWidth / img.naturalHeight < 1.2) drop();
+        };
+        if (img.complete) check();
+        else img.addEventListener('load', check, { once: true });
+        img.addEventListener('error', drop, { once: true });
+      });
 
       const leftBody = document.getElementById('left-body');
       const rightPane = document.getElementById('gantt-right');
@@ -6100,7 +6173,8 @@
           if (app.view !== 'gantt' || !container.contains(leftBody)) return;
           const tlBody = container.querySelector('.tl-body');
           const visibleCount = container.querySelectorAll('.tl-row:not(.is-row-hidden)').length;
-          if (tlBody) tlBody.style.minHeight = `${Math.max(visibleCount * 36, 120)}px`;
+          const rowH = app.barImgMode === '34' ? 42 : 36;
+          if (tlBody) tlBody.style.minHeight = `${Math.max(visibleCount * rowH, 120)}px`;
           syncBottomPad();
           render();
         }, 250);
@@ -6755,8 +6829,30 @@
     document.getElementById('chk-ended').addEventListener('change', (e) => { app.showEnded = e.target.checked; updateFilterBadge(); render(); });
     document.getElementById('chk-unclaimed').addEventListener('change', (e) => { app.onlyUnclaimed = e.target.checked; updateFilterBadge(); render(); });
 
+    const BAR_THUMB_RESIZE_HOSTS = new Set([
+      'sdk-webstatic.mihoyo.com',
+      'web.hycdn.cn',
+      'ark-us-static-online.yo-star.com',
+    ]);
+    function getBarThumbUrl(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      try {
+        const u = new URL(rawUrl);
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+        if (BAR_THUMB_RESIZE_HOSTS.has(u.host) && !u.search) {
+          return `${rawUrl}?x-oss-process=image/resize,h_72/format,webp`;
+        }
+        // 不支持实时缩图的域名（如白银之城原图约 800KB）在手机端「全部游戏」下跳过，单游戏页及桌面端照常懒加载
+        if (/happyelements|elementagames/i.test(u.host) && window.innerWidth <= 768 && isMultiGameView()) return '';
+        return rawUrl;
+      } catch {
+        return '';
+      }
+    }
+
     function applyGlassState() {
       document.documentElement.dataset.glass = app.glassOn ? 'on' : 'off';
+      document.documentElement.dataset.barImg = app.barImgMode;
       document.documentElement.style.setProperty('--bg-art-opacity', String(app.bgOpacity / 100));
       document.documentElement.style.setProperty('--bg-art-blur', `${app.bgBlur}px`);
       const btn = document.getElementById('btn-glass');
@@ -6772,6 +6868,7 @@
       const rb = document.getElementById('rng-bg-blur');
       if (rb) rb.value = String(app.bgBlur);
       document.querySelectorAll('[data-bg-mode]').forEach((b) => b.classList.toggle('is-active', b.dataset.bgMode === app.bgMode));
+      document.querySelectorAll('[data-bar-img]').forEach((b) => b.classList.toggle('is-active', b.dataset.barImg === app.barImgMode));
       const act = document.getElementById('bg-toplist-actions');
       if (act) act.style.display = app.bgMode === 'toplist' ? 'flex' : 'none';
       const tl = document.getElementById('lbl-theme-toggle');
@@ -6944,6 +7041,14 @@
         applyGlassState();
         if (app.bgMode === 'toplist' && !app.wallpapers.length) loadWallpapers();
         else updateAmbientBg();
+      });
+    });
+    document.querySelectorAll('[data-bar-img]').forEach((b) => {
+      b.addEventListener('click', () => {
+        app.barImgMode = b.dataset.barImg;
+        localStorage.setItem('meego_v2_bar_img', app.barImgMode);
+        applyGlassState();
+        if (app.view === 'gantt') render();
       });
     });
     document.getElementById('btn-bg-prev').addEventListener('click', () => {

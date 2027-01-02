@@ -2,9 +2,11 @@
  * 鸣潮 (Wuthering Waves) 官方公告与活动实时抓取器（无需登录/Cookie）。
  * - 国服 (cn):
  *   1. 官网公告 JSON (media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/)
- *   2. 库洛官方 Wiki 首页接口 (api.kurobbs.com/wiki/core/homepage/getPage, wiki_type=9) — 含结构化唤取/活动倒计时与官图
+ *   2. 库洛官方 Wiki 首页接口 (api.kurobbs.com/wiki/core/homepage/getPage, wiki_type=9) — 含结构化唤取/活动倒计时
+ *   3. 国际服官方英文/繁体公告 HD 横图补全 (hw-media-cdn-mingchao.kurogame.com) — 替代 Wiki 120px/140px 小图标与 416px 竖卡
  * - 国际服 (global):
  *   1. 国际服官网繁体中文 JSON (hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw/)
+ *   2. 国际服英文唤取公告（同源 1920x1080 高清横版图补全）
  */
 
 const USER_AGENT = 'GameEventCalendar/1.0';
@@ -15,12 +17,20 @@ export const WUWA_ENDPOINTS = Object.freeze({
     articleBaseUrl: 'https://media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh/article',
     detailPageBase: 'https://mc.kurogames.com/main/news/detail',
     wikiPageUrl: 'https://api.kurobbs.com/wiki/core/homepage/getPage',
+    enMenuUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/ArticleMenu.json',
+    enArticleBaseUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/article',
+    twMenuUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw/ArticleMenu.json',
+    twArticleBaseUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw/article',
   }),
   global: Object.freeze({
     menuUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw/ArticleMenu.json',
     articleBaseUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/zh-tw/article',
     detailPageBase: 'https://wutheringwaves.kurogames.com/zh-tw/main/news/detail',
     wikiPageUrl: null,
+    enMenuUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/ArticleMenu.json',
+    enArticleBaseUrl: 'https://hw-media-cdn-mingchao.kurogame.com/akiwebsite/website2.0/json/G152/en/article',
+    twMenuUrl: null,
+    twArticleBaseUrl: null,
   }),
 });
 
@@ -83,14 +93,12 @@ export function selectArticlesToFetch(menuList, region = 'cn', { maxArticles = 8
   const picked = [];
   const seen = new Set();
 
-  // 1) 确保最新一条版本内容说明排在首位
   const patchNote = sorted.find((a) => /版本[內内]容[說说]明/.test(String(a?.articleTitle || '')));
   if (patchNote && patchNote.articleId != null) {
     picked.push(patchNote);
     seen.add(String(patchNote.articleId));
   }
 
-  // 2) 仅取最新 45 天内或前 24 条相关公告，避免拉取历史旧版本
   const cutoffMs = patchNote
     ? (Date.parse(String(patchNote.startTime || patchNote.createTime || '').replace(' ', 'T') + '+08:00') || Date.now()) - 12 * 86400000
     : Date.now() - 45 * 86400000;
@@ -103,7 +111,6 @@ export function selectArticlesToFetch(menuList, region = 'cn', { maxArticles = 8
     if (!RELEVANT_TITLE_RE.test(title)) continue;
     const ts = Date.parse(String(a.startTime || a.createTime || '').replace(' ', 'T') + '+08:00');
     if (Number.isFinite(ts) && ts < cutoffMs) continue;
-    // 国服额外避免拉取旧版本内容说明
     if (/版本[內内]容[說说]明/.test(title) && patchNote && a.articleId !== patchNote.articleId) continue;
     picked.push(a);
     seen.add(String(a.articleId));
@@ -124,6 +131,46 @@ async function fetchWithConcurrency(items, concurrency, fn) {
   const n = Math.min(concurrency, Math.max(1, items.length));
   await Promise.all(Array.from({ length: n }, () => worker()));
   return results;
+}
+
+async function fetchHdMediaExtras(cfg, { timeoutMs, fetchImpl }) {
+  const extras = { enConveneArticle: null, twEndgameArticle: null, versionBannerImg: null };
+  // 尽力拉取官方英文唤取公告（含全齐 1920x1080 角色/武器横版图）；失败不阻塞主流程
+  if (cfg.enMenuUrl && cfg.enArticleBaseUrl) {
+    try {
+      const enMenu = await fetchJsonWithTimeout(cfg.enMenuUrl, { timeoutMs, fetchImpl, label: 'ArticleMenu(en-hd)' });
+      if (Array.isArray(enMenu)) {
+        const latestConvene = sortByDateDesc(enMenu).find((a) =>
+          /Featured\s+(?:Resonator|Weapon|Resonator\/Weapon)\s+Convene/i.test(String(a?.articleTitle || '')),
+        );
+        if (latestConvene?.articleId != null) {
+          extras.enConveneArticle = await fetchJsonWithTimeout(
+            `${cfg.enArticleBaseUrl}/${encodeURIComponent(String(latestConvene.articleId))}.json`,
+            { timeoutMs, fetchImpl, label: `article/${latestConvene.articleId}(en-hd)` },
+          );
+        }
+      }
+    } catch {
+      // 可选增强图源，静默降级
+    }
+  }
+  if (cfg.twMenuUrl && cfg.twArticleBaseUrl) {
+    try {
+      const twMenu = await fetchJsonWithTimeout(cfg.twMenuUrl, { timeoutMs, fetchImpl, label: 'ArticleMenu(tw-hd)' });
+      if (Array.isArray(twMenu)) {
+        const latestEndgame = sortByDateDesc(twMenu).find((a) => /終焉矩陣/.test(String(a?.articleTitle || '')));
+        if (latestEndgame?.articleId != null) {
+          extras.twEndgameArticle = await fetchJsonWithTimeout(
+            `${cfg.twArticleBaseUrl}/${encodeURIComponent(String(latestEndgame.articleId))}.json`,
+            { timeoutMs, fetchImpl, label: `article/${latestEndgame.articleId}(tw-hd)` },
+          );
+        }
+      }
+    } catch {
+      // 可选增强图源，静默降级
+    }
+  }
+  return extras;
 }
 
 /**
@@ -159,6 +206,7 @@ export async function fetchWuwaAnnouncements(
       }),
     );
   }
+  const hdPromise = fetchHdMediaExtras(cfg, { timeoutMs: Math.min(timeoutMs, 10000), fetchImpl });
 
   const settled = await Promise.allSettled(tasks);
   let menuList = [];
@@ -186,26 +234,30 @@ export async function fetchWuwaAnnouncements(
   }
 
   const targets = selectArticlesToFetch(menuList, key, { maxArticles: limit });
-  const detailResults = await fetchWithConcurrency(targets, concurrency, async (meta) => {
-    const id = String(meta.articleId);
-    const url = `${cfg.articleBaseUrl}/${encodeURIComponent(id)}.json`;
-    try {
-      const detail = await fetchJsonWithTimeout(url, { timeoutMs, fetchImpl, label: `article/${id}(${key})` });
-      return {
-        ...meta,
-        ...detail,
-        articleUrl: `${cfg.detailPageBase}/${encodeURIComponent(id)}`,
-      };
-    } catch (err) {
-      warnings.push(`鸣潮公告详情 ${id} 拉取失败：${err?.message || err}`);
-      return null;
-    }
-  });
+  const [detailResults, hdMedia] = await Promise.all([
+    fetchWithConcurrency(targets, concurrency, async (meta) => {
+      const id = String(meta.articleId);
+      const url = `${cfg.articleBaseUrl}/${encodeURIComponent(id)}.json`;
+      try {
+        const detail = await fetchJsonWithTimeout(url, { timeoutMs, fetchImpl, label: `article/${id}(${key})` });
+        return {
+          ...meta,
+          ...detail,
+          articleUrl: `${cfg.detailPageBase}/${encodeURIComponent(id)}`,
+        };
+      } catch (err) {
+        warnings.push(`鸣潮公告详情 ${id} 拉取失败：${err?.message || err}`);
+        return null;
+      }
+    }),
+    hdPromise,
+  ]);
 
   return {
     articles: detailResults.filter(Boolean),
     menuList,
     wikiData,
+    hdMedia,
     warnings,
     fetchedAt: new Date().toISOString(),
     region: key,

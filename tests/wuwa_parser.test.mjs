@@ -140,7 +140,18 @@ describe('鸣潮解析器 parseWuwaAnnouncements', () => {
       },
     };
 
-    const res = parseWuwaAnnouncements({ articles: [patchArticle], wikiData, region: 'cn' });
+    const hdMedia = {
+      enConveneArticle: {
+        articleContent: `
+          <p>[Night Drowned in Crimson] Featured Resonator Convene</p>
+          <p><img src="https://hw-media-cdn-mingchao.kurogame.com/hd-anna.jpg" /></p>
+        `,
+      },
+      twEndgameArticle: {
+        articleContent: `<p><img src="https://hw-media-cdn-mingchao.kurogame.com/hd-matrix.jpg" /></p>`,
+      },
+    };
+    const res = parseWuwaAnnouncements({ articles: [patchArticle], wikiData, hdMedia, region: 'cn' });
     assert.equal(res.version, '4.0');
 
     const ver = res.events.find((e) => e.category === 'version');
@@ -153,11 +164,12 @@ describe('鸣潮解析器 parseWuwaAnnouncements', () => {
     assert.equal(anna.category, 'banner');
     assert.equal(anna.startTime, '2026-12-22T10:00:00+08:00');
     assert.equal(anna.endTime, '2027-01-14T09:59:00+08:00');
+    assert.equal(anna.bannerImage, 'https://hw-media-cdn-mingchao.kurogame.com/hd-anna.jpg');
     assert.match(anna.subtitle, /5★安娜/);
 
     const cubeAll = res.events.filter((e) => e.title.includes('方块对决'));
     assert.equal(cubeAll.length, 1);
-    assert.equal(cubeAll[0].bannerImage, 'https://prod-alicdn-community.kurobbs.com/forum/cube.png');
+    assert.equal(cubeAll[0].bannerImage, null);
     assert.equal(cubeAll[0].description, '介绍文字。');
 
     const perm = res.events.find((e) => e.title === '布法罗淘金记');

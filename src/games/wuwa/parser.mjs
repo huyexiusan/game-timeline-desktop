@@ -307,7 +307,7 @@ function parsePatchNotes(article, region) {
         maintReward ? `更新维护补偿：${maintReward}` : '',
         fixReward ? `问题修复补偿：${fixReward}` : '',
       ].filter(Boolean).join('。'),
-      bannerImage: null,
+      bannerImage: extractImages(article.articleContent)[0] || null,
       sourceUrl: article.articleUrl || null,
       sourceId: String(article.articleId || ''),
       tags: [`v${version}`, '版本'],
@@ -341,24 +341,47 @@ function parsePatchNotes(article, region) {
   return { version, versionStart: maintEnd || versionStart, versionEnd, poolCharMap, events };
 }
 
-function parseKuroWiki(wikiData, region, version, poolCharMap) {
+export function extractEnConveneHdImages(enConveneArticle) {
+  const result = { characterImgs: [], weaponImgs: [] };
+  const html = String(enConveneArticle?.articleContent || '');
+  if (!html) return result;
+  const re = /\[[^\]]+\]\s*Featured\s+(Resonator|Weapon)\s+Convene/gi;
+  const marks = [...html.matchAll(re)];
+  for (let i = 0; i < marks.length; i++) {
+    const start = marks[i].index;
+    const end = i + 1 < marks.length ? marks[i + 1].index : html.length;
+    const seg = html.slice(start, end);
+    const imgs = extractImages(seg);
+    if (!imgs[0]) continue;
+    if (/Resonator/i.test(marks[i][1])) result.characterImgs.push(imgs[0]);
+    else result.weaponImgs.push(imgs[0]);
+  }
+  return result;
+}
+
+function parseKuroWiki(wikiData, region, version, poolCharMap, hdMedia = null) {
   const events = [];
   const cj = wikiData?.contentJson || {};
   const bannerImg = (cj.banner || []).find((b) => /^https?:\/\//i.test(b?.img || b?.url || ''))?.img
     || (cj.banner || []).find((b) => /^https?:\/\//i.test(b?.url || ''))?.url
     || null;
+  const hdConvene = extractEnConveneHdImages(hdMedia?.enConveneArticle);
+  const hdEndgameImg = extractImages(hdMedia?.twEndgameArticle?.articleContent || '')[0] || null;
 
   for (const sm of (cj.sideModules || [])) {
     if (sm.title === '角色活动唤取' || sm.title === '武器活动唤取') {
       const isWeapon = sm.title === '武器活动唤取';
-      for (const tab of (sm.content?.tabs || [])) {
+      const hdPool = isWeapon ? hdConvene.weaponImgs : hdConvene.characterImgs;
+      const tabs = sm.content?.tabs || [];
+      tabs.forEach((tab, tabIdx) => {
         const name = stripEmoji(tab.name || '').trim();
-        if (!name) continue;
+        if (!name) return;
         const dr = Array.isArray(tab.countDown?.dateRange) ? tab.countDown.dateRange : [];
         const startTime = parseWuwaDateTime(dr[0]);
         const endTime = parseWuwaDateTime(dr[1]);
         const firstImgObj = (tab.imgs || [])[0] || {};
-        const img = /^https?:\/\//i.test(firstImgObj.img || '') ? firstImgObj.img : null;
+        // 仅使用官方英文唤取公告的 1920x1080 横版图，放弃 Wiki 的 140x140 方图标与 416x568 竖卡
+        const img = hdPool.length === tabs.length ? hdPool[tabIdx] : (hdPool[tabIdx] || null);
         const postUrl = /^https?:\/\//i.test(firstImgObj.linkConfig?.linkUrl || '') ? firstImgObj.linkConfig.linkUrl : null;
         const charNote = poolCharMap.get(normalizeTitleKey(name)) || '';
         const prefix = isWeapon ? '武器池' : '角色池';
@@ -381,7 +404,7 @@ function parseKuroWiki(wikiData, region, version, poolCharMap) {
           timeNote: null,
           rewards: charNote || null,
         });
-      }
+      });
     }
 
     if (sm.title === '版本活动') {
@@ -391,9 +414,10 @@ function parseKuroWiki(wikiData, region, version, poolCharMap) {
         const dr = Array.isArray(it.countDown?.dateRange) ? it.countDown.dateRange : [];
         const startTime = parseWuwaDateTime(dr[0]);
         const endTime = parseWuwaDateTime(dr[1]);
-        const img = /^https?:\/\//i.test(it.contentUrl || '') ? it.contentUrl : null;
         const link = /^https?:\/\//i.test(it.linkConfig?.linkUrl || '') ? it.linkConfig.linkUrl : null;
         const category = normalizeCategory(classifyWuwaActivity(name));
+        // Wiki 版本活动图标仅为 120x120 糊图；仅对终焉矩阵回填国际服 1920x1080 官图，其余留空避免拉伸
+        const img = /终焉矩阵/.test(name) ? hdEndgameImg : null;
         events.push({
           id: `wuwa:${region}:wiki-ev-${normalizeTitleKey(name)}`,
           gameId: 'wuwa',
@@ -519,7 +543,7 @@ export function deduplicateEvents(events) {
  * 解析鸣潮国服或国际服公告数据。
  * @param {{ articles?: object[], wikiData?: object|null, region?: 'cn'|'global', warnings?: string[] }} input
  */
-export function parseWuwaAnnouncements({ articles = [], wikiData = null, region = 'cn', warnings = [] } = {}) {
+export function parseWuwaAnnouncements({ articles = [], wikiData = null, hdMedia = null, region = 'cn', warnings = [] } = {}) {
   const key = region === 'global' ? 'global' : 'cn';
   const outWarnings = [...warnings];
   const collected = [];
@@ -538,10 +562,10 @@ export function parseWuwaAnnouncements({ articles = [], wikiData = null, region 
     collected.push(...parsedPatch.events);
   }
 
-  // 2) 库洛官方 Wiki（国服专属结构化唤取 + 版本活动 + 官图）
+  // 2) 库洛官方 Wiki（国服专属结构化唤取 + 版本活动，高清图来自官方 1920x1080 公告）
   let wikiBannerImg = null;
   if (wikiData) {
-    const parsedWiki = parseKuroWiki(wikiData, key, version, poolCharMap);
+    const parsedWiki = parseKuroWiki(wikiData, key, version, poolCharMap, hdMedia);
     wikiBannerImg = parsedWiki.bannerImg;
     collected.push(...parsedWiki.events);
   }
@@ -561,11 +585,8 @@ export function parseWuwaAnnouncements({ articles = [], wikiData = null, region 
       }
     }
 
-    // 尝试提取活动预告 / 终焉矩阵的封面图用于补齐同标题条目
+    // 仅从终焉矩阵等横版公告提取封面图；避免将活动预告里的竖长信息图（如 700x2429）塞进横版 Hero
     const titleMatch = title.match(/[<《「『]([^>》」』]+)[>》」』]/);
-    if (titleMatch && imgs[0]) {
-      coverByKey.set(normalizeTitleKey(titleMatch[1]), imgs[0]);
-    }
     if (/終焉矩陣|终焉矩阵/.test(title) && imgs[0]) {
       const mTitle = titleMatch ? titleMatch[1] : title;
       collected.push({

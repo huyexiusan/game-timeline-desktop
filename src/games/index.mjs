@@ -277,6 +277,7 @@ registerGameAdapter(
       const parsed = parseWuwaAnnouncements({
         articles: raw.articles,
         wikiData: raw.wikiData,
+        hdMedia: raw.hdMedia,
         region: normalizedRegion,
         warnings: raw.warnings,
       });

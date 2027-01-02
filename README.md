@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><img alt="Release" src="https://img.shields.io/badge/Release-v1.2.4-4c82ff?style=flat-square" /></a>
+  <a href="../../releases/latest"><img alt="Release" src="https://img.shields.io/badge/Release-v1.2.5-4c82ff?style=flat-square" /></a>
   <img alt="Platform" src="https://img.shields.io/badge/Platform-Windows%20x64-1f2937?style=flat-square" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-34b89a?style=flat-square" />
   <img alt="Tests" src="https://img.shields.io/badge/Tests-84%20passed-10b981?style=flat-square" />
@@ -22,7 +22,7 @@
 实时抓取多款游戏官方公开公告，并排列为 **Lark Meego 风格排期甘特 / 月历 / 清单表格** 的本地桌面与网页工具。零前端构建依赖、零运行时第三方 npm 包，基于 Node.js 原生 HTTP 服务、ES Module 与 Electron 便携打包。
 
 - **双击 `.exe` 即用**：无需安装 Node.js、Docker 或配置数据库，关闭窗口最小化到系统托盘后台定时刷新与提醒。
-- **首批同时接入《白银之城》**：6 款热门游戏国服 / 国际服双区服实时跟进，未来版本更新后打开或刷新即可自动同步。
+- **覆盖 7 款主流二游（含《鸣潮》《白银之城》）**：国服 / 国际服双区服实时跟进，未来版本更新后打开或刷新即可自动同步。
 - **内置米家实时兑换码**：国服直连米游社前瞻直播接口，国际服合并社区聚合源，支持一键复制与已用标记。
 - **克制且顺手的多游戏体验**：首次启动先选关注的游戏防止无关弹窗刷屏，左侧栏 `+` 可随时隐藏不需要的游戏，总视图自动记住组合筛选。
 
@@ -36,6 +36,7 @@
 | 明日方舟：终末地 | `endfield` | `#34b89a` | 鹰角官方聚合公告 API | — |
 | 明日方舟 | `arknights` | `#e05b5b` | 鹰角官网公告 API / Yostar meta JSON | — |
 | 白银之城 | `silverpalace` | `#b4c2d8` | 官方新闻列表与详情 API | — |
+| 鸣潮 | `wuwa` | `#6fc07a` | 库洛官方公告、Wiki 与 1080p 官图 | — |
 
 > 扩展新游戏只需在 `src/games/<gameId>/` 实现适配器并在 `src/games/index.mjs` 注册，即可自动接入左侧导轨、首次引导与汇总排期。
 
@@ -71,7 +72,7 @@
 
 ### 1. Windows 桌面便携版（推荐）
 
-前往 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.4-win-portable.exe`**（约 80 MB），双击即可运行，无需安装任何运行环境。
+前往 [Releases](../../releases) 页面下载最新的 **`GameEventCalendar-1.2.5-win-portable.exe`**（约 80 MB），双击即可运行，无需安装任何运行环境。
 
 - 首次打开若 Windows SmartScreen 弹出「已保护你的电脑」（未购买商业代码签名），点击「更多信息 → 仍要运行」即可。
 - 关闭窗口默认最小化到系统托盘，右键托盘图标可重新打开、立即刷新、设置开机自启或彻底退出。

@@ -4494,17 +4494,17 @@
         return fetch('./static-data/games.json');
       }
       if (pathname === '/api/wallpapers' && method === 'GET') {
-        const bust = parsed.searchParams.get('refresh') === '1' ? `?t=${Date.now()}` : '';
+        const bust = parsed.searchParams.get('refresh') === '1' ? `?t=${Date.now()}` : `?t=${Math.floor(Date.now() / 60000)}`;
         return fetch(`./static-data/wallpapers.json${bust}`);
       }
       if (pathname === '/api/codes' && method === 'GET') {
         const region = parsed.searchParams.get('region') === 'global' ? 'global' : 'cn';
-        const bust = parsed.searchParams.get('refresh') === '1' ? `?t=${Date.now()}` : '';
+        const bust = parsed.searchParams.get('refresh') === '1' ? `?t=${Date.now()}` : `?t=${Math.floor(Date.now() / 60000)}`;
         return fetch(`./static-data/codes-${region}.json${bust}`);
       }
       if ((pathname === '/api/events' && method === 'GET') || (pathname === '/api/refresh' && method === 'POST')) {
         const region = (method === 'POST' ? body.region : parsed.searchParams.get('region')) === 'global' ? 'global' : 'cn';
-        const bust = method === 'POST' ? `?t=${Date.now()}` : '';
+        const bust = method === 'POST' ? `?t=${Date.now()}` : `?t=${Math.floor(Date.now() / 60000)}`;
         const res = await fetch(`./static-data/events-${region}.json${bust}`);
         const data = await res.json();
         const manual = readStaticManual().filter((e) => !e.region || e.region === region);

@@ -19,7 +19,7 @@ export const CATEGORY_KEYS = Object.freeze(Object.keys(CATEGORIES));
 export const DEFAULT_SETTINGS = Object.freeze({
   autoRefreshMinutes: 30,
   region: 'cn',
-  enabledGames: ['hsr', 'genshin', 'zzz', 'endfield', 'arknights', 'silverpalace'],
+  enabledGames: ['hsr', 'genshin', 'zzz', 'endfield', 'arknights', 'silverpalace', 'wuwa'],
   disabledGames: [],
   onboardingDone: false,
   theme: 'dark',

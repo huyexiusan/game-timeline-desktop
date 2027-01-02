@@ -14,6 +14,8 @@ import { fetchArknightsAnnouncements, buildArknightsAnnouncementUrls } from './a
 import { parseArknightsAnnouncements } from './arknights/parser.mjs';
 import { fetchSilverPalaceAnnouncements, buildSilverPalaceAnnouncementUrls } from './silverpalace/fetcher.mjs';
 import { parseSilverPalaceAnnouncements } from './silverpalace/parser.mjs';
+import { fetchWuwaAnnouncements, buildWuwaAnnouncementUrls } from './wuwa/fetcher.mjs';
+import { parseWuwaAnnouncements } from './wuwa/parser.mjs';
 
 const _registry = new Map();
 const _adapters = new Map();
@@ -243,6 +245,43 @@ registerGameAdapter(
       });
       return {
         gameId: 'silverpalace',
+        region: normalizedRegion,
+        version: parsed.version,
+        events: parsed.events,
+        warnings: parsed.warnings,
+        fetchedAt: raw.fetchedAt,
+        sourceUrl: raw.sourceUrl,
+      };
+    },
+  },
+);
+
+registerGameAdapter(
+  {
+    id: 'wuwa',
+    name: '鸣潮',
+    shortName: '鸣潮',
+    color: '#6fc07a',
+    region: 'cn',
+    regions: ['cn', 'global'],
+    enabled: true,
+    sourceLabel: '库洛官方公告与 Wiki API',
+  },
+  {
+    getUrls(region = 'cn') {
+      return buildWuwaAnnouncementUrls(region);
+    },
+    async fetchEvents(region = 'cn', options = {}) {
+      const normalizedRegion = region === 'global' ? 'global' : 'cn';
+      const raw = await fetchWuwaAnnouncements(normalizedRegion, options);
+      const parsed = parseWuwaAnnouncements({
+        articles: raw.articles,
+        wikiData: raw.wikiData,
+        region: normalizedRegion,
+        warnings: raw.warnings,
+      });
+      return {
+        gameId: 'wuwa',
         region: normalizedRegion,
         version: parsed.version,
         events: parsed.events,

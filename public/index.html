@@ -5134,7 +5134,7 @@
       </button>`;
       const gameBtns = visibleGames.map((g) => {
         const active = app.selectedGameId === g.id;
-        const abbrMap = { hsr: '星铁', genshin: '原神', zzz: 'ZZZ', endfield: '终末', arknights: '方舟', silverpalace: '白银' };
+        const abbrMap = { hsr: '星铁', genshin: '原神', zzz: 'ZZZ', endfield: '终末', arknights: '方舟', silverpalace: '白银', wuwa: '鸣潮' };
         const abbr = abbrMap[g.id] || (g.shortName || g.name || g.id).slice(0, 2);
         const ver = getVersionLabel(g.id);
         return `<button type="button" class="game-rail-btn ${active ? 'is-active' : ''}" data-game-pick="${escapeHtml(g.id)}" data-tip="${escapeHtml(g.name)}${ver ? ` ${ver}` : ''}">
@@ -6833,6 +6833,8 @@
       'sdk-webstatic.mihoyo.com',
       'web.hycdn.cn',
       'ark-us-static-online.yo-star.com',
+      'prod-alicdn-community.kurobbs.com',
+      'hw-media-cdn-mingchao.kurogame.com',
     ]);
     function getBarThumbUrl(rawUrl) {
       if (!rawUrl || typeof rawUrl !== 'string') return '';
